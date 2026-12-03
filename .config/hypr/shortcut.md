@@ -1,8 +1,9 @@
 # Hyprland - Phím tắt
 
 ## Ứng dụng
-- `Super+Enter` — terminal (kitty)
-- `Super+D` — launcher (fuzzel)
+- `Super+Enter` — terminal (Alacritty)
+- `Super+D` — View Launcher
+- `Ctrl+Alt+Space` — Fuzzel
 - `Super+B` — firefox · `Super+E` — nautilus
 - `Super+V` — lịch sử clipboard
 - `Super+Tab` — overview mọi workspace (hyprtasking) · vuốt 3 ngón lên (mở) / xuống (đóng)
@@ -35,6 +36,7 @@
 - `Super+Shift+T` — chọn theme · `Super+Shift+U` — đổi nhanh theme sáng/tối
 - `Super+Shift+P` — chế độ màn hình (chỉ laptop / chỉ màn ngoài / mở rộng trái-phải-trên / mirror)
 - `Super+Shift+N` — night light · `Super+Ctrl+N` — menu night light
+- `Super+F9` / phím Fn touchpad — bật/tắt touchpad
 - `Super+Shift+A` — đổi thiết bị âm thanh
 - `Super+Shift+S` — chụp vùng vào clipboard · `Print` — chụp toàn màn (swappy)
 
