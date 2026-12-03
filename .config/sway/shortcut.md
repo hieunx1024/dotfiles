@@ -1,11 +1,11 @@
 # Sway Keybindings Cheatsheet
 
 ## Cơ bản
-- `Super+Return` — mở terminal (kitty)
+- `Super+Return` — mở terminal (alacritty)
 - `Super+Q` — đóng cửa sổ
 - `Super+Shift+Q` — ép đóng cửa sổ bị treo (force kill -9)
-- `Super+D` — app launcher (fuzzel)
-- `Ctrl+Alt+Space` — view-launcher
+- `Super+D` — View Launcher
+- `Ctrl+Alt+Space` — Fuzzel
 - `Super+B` — mở Firefox
 - `Super+E` — mở Nautilus (file manager)
 - `Super+V` — mở lịch sử Clipboard (cliphist + fuzzel)
@@ -34,11 +34,9 @@
 - Vuốt 3 ngón trái/phải (touchpad) — chuyển workspace
 
 ## Layout
-- `Super+S` — layout stacking
-- `Super+W` — layout tabbed
-- `Super+X` — toggle split
+- `Super+M` — toggle chế độ tabbed gom cửa sổ / split
+- `Super+X` — toggle split ngang / dọc
 - `Super+F` — fullscreen
-- `Super+M` — toggle tabbed/split + gaps
 - `Super+Shift+Space` — toggle floating
 - `Super+A` — focus parent
 - `Super+R` — vào resize mode (h/j/k/l hoặc mũi tên để resize, Enter/Esc thoát)
@@ -56,14 +54,16 @@
 - `Super+N` — toggle notification center (swaync)
 
 ## Screenshot
-- `Print` — chụp toàn màn hình, mở bằng swappy
-- `Super+Shift+S` — chụp vùng chọn, copy vào clipboard
+- `Super+S` — kéo chọn vùng màn hình rồi mở thẳng vào Swappy để vẽ/sửa
+- `Super+Shift+S` — kéo chọn vùng màn hình, copy ngay vào clipboard (nhanh)
+- `Print` — chụp toàn màn hình, mở bằng Swappy
 
 ## Âm thanh / Độ sáng / Night mode
 - Phím vật lý Volume Up/Down/Mute, Mic Mute — chuẩn
 - Phím vật lý Brightness Up/Down — chuẩn
 - `Super+Shift+N` — toggle night mode (bật/tắt lọc ánh sáng xanh wlsunset)
 - `Super+Ctrl+N` — menu chọn nhiệt độ màu Night Light (fuzzel)
+- `Super+F9` / phím Fn touchpad — bật/tắt touchpad
 - `Super+Shift+A` — toggle audio output/input
 
 ## Neovim (Leader key: `Space`)
