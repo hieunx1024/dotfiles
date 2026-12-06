@@ -10,3 +10,6 @@ __pycache__/
 .agents/
 AGENTS.md
 GEMINI.md
+
+# Backup files
+*.bak
