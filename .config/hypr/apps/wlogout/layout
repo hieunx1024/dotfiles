@@ -17,12 +17,6 @@
     "keybind" : "u"
 }
 {
-    "label" : "hibernate",
-    "action" : "systemctl hibernate",
-    "text" : "Ngủ đông",
-    "keybind" : "h"
-}
-{
     "label" : "reboot",
     "action" : "systemctl reboot",
     "text" : "Khởi động lại",

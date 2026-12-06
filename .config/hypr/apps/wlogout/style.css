@@ -55,10 +55,6 @@ button:hover, button:active {
     background-image: image(url("icons/suspend.svg"));
 }
 
-#hibernate {
-    background-image: image(url("icons/hibernate.svg"));
-}
-
 #reboot {
     background-image: image(url("icons/reboot.svg"));
 }
