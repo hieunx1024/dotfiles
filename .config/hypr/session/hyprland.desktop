@@ -1,5 +1,5 @@
 [Desktop Entry]
-Name=Hyprland (dGPU-aware)
+Name=Hyprland
 Comment=Hyprland, render bằng dGPU khi màn ngoài cắm vào dGPU
 Exec=/home/hieunx/.config/hypr/scripts/hyprland-session.sh
 Type=Application

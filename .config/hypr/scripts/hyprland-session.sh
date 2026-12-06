@@ -1,6 +1,7 @@
 #!/bin/bash
 # Điểm khởi động phiên Hyprland (GDM gọi qua
-# /usr/local/share/wayland-sessions/hyprland-dgpu.desktop, mẫu ở ~/.config/hypr/session/).
+# /usr/local/share/wayland-sessions/hyprland.desktop: cùng tên nên che bản gốc trong
+# /usr/share; mẫu ở ~/.config/hypr/session/).
 # AQ_DRM_DEVICES phải có TRƯỚC khi aquamarine dựng backend, và việc dò màn hình cắm
 # vào GPU nào phải chạy mỗi lần đăng nhập, nên đặt ở đây thay vì hyprland.conf.
 # Phiên Sway/GNOME không chạy script này.
