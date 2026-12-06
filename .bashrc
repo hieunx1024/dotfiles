@@ -97,6 +97,7 @@ alias ws='cd ~/CODES/VNPOST/'
 alias des='cd ~/Desktop/'
 alias ff='fastfetch'
 alias ss='source ~/.bashrc'
+alias agybp='agy --dangerously-skip-permissions'
 # Add an "alert" alias for long running commands.  Use like so:
 #   sleep 10; alert
 alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo error)" "$(history|tail -n1|sed -e '\''s/^\s*[0-9]\+\s*//;s/[;&|]\s*alert$//'\'')"'
@@ -191,9 +192,16 @@ __set_prompt() {
 PROMPT_COMMAND=__set_prompt
 export EDITOR="nvim"
 export VISUAL="nvim"
+export TERMINAL="alacritty"
 export PATH="$HOME/.local/go/bin:$HOME/go/bin:$PATH"
 . "$HOME/.cargo/env"
 export GSK_RENDERER=gl
 
 # Local customizations / private aliases (not tracked in git)
 [ -f "$HOME/.bashrc_local" ] && source "$HOME/.bashrc_local"
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/hieunx/.local/bin:$PATH"
+export ANDROID_HOME="$HOME/Android/Sdk"
+export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"

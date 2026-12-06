@@ -63,6 +63,8 @@ if [ ! -f "$LAST_RUN_FILE" ] || [ "$(cat "$LAST_RUN_FILE")" != "$TODAY" ]; then
 fi
 
 export EDITOR="nvim"
+export VISUAL="nvim"
+export TERMINAL="alacritty"
 # SDKMAN Configuration & Lazy-loading
 export SDKMAN_DIR="$HOME/.sdkman"
 export JAVA_HOME="$SDKMAN_DIR/candidates/java/current"
