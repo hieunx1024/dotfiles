@@ -1,36 +1,30 @@
 {
     "label" : "lock",
     "action" : "~/.config/sway/scripts/lock.sh",
-    "text" : "Khóa màn hình",
+    "text" : "Lock",
     "keybind" : "l"
 }
 {
     "label" : "logout",
     "action" : "swaymsg exit",
-    "text" : "Đăng xuất",
+    "text" : "Logout",
     "keybind" : "e"
 }
 {
     "label" : "suspend",
     "action" : "~/.config/sway/scripts/suspend.sh",
-    "text" : "Ngủ",
+    "text" : "Suspend",
     "keybind" : "u"
-}
-{
-    "label" : "hibernate",
-    "action" : "~/.config/sway/scripts/hibernate.sh",
-    "text" : "Ngủ đông",
-    "keybind" : "h"
 }
 {
     "label" : "reboot",
     "action" : "systemctl reboot",
-    "text" : "Khởi động lại",
+    "text" : "Reboot",
     "keybind" : "r"
 }
 {
     "label" : "shutdown",
     "action" : "systemctl poweroff",
-    "text" : "Tắt máy",
+    "text" : "Shutdown",
     "keybind" : "s"
 }
