@@ -1,0 +1,36 @@
+# Colorscheme: Graphite ported from Kitty
+
+[window]
+opacity = 1.0
+
+[colors.primary]
+background = "#1c1c1c"
+foreground = "#dedcd1"
+
+[colors.cursor]
+cursor = "#dedcd1"
+text = "#1c1c1c"
+
+[colors.selection]
+background = "#3a3a3a"
+text = "#faf9f5"
+
+[colors.normal]
+black   = "#2d2d2d"
+red     = "#dd5353"
+green   = "#65bb30"
+yellow  = "#e5b567"
+blue    = "#2c84db"
+magenta = "#9b87f5"
+cyan    = "#4fb3b3"
+white   = "#c2c0b6"
+
+[colors.bright]
+black   = "#73726c"
+red     = "#fe8181"
+green   = "#8fd15f"
+yellow  = "#f0c987"
+blue    = "#74abe2"
+magenta = "#b8a9f8"
+cyan    = "#7fcccc"
+white   = "#faf9f5"

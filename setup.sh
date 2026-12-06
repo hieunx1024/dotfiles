@@ -25,7 +25,7 @@ echo -e "${YELLOW}[1/7]${NC} Cài đặt gói hệ thống..."
 if [[ "$DISTRO_LIKE" == *"debian"* ]] || [[ "$DISTRO_LIKE" == *"ubuntu"* ]]; then
     sudo apt update
     sudo apt install -y \
-        sway swaybg swayidle swaylock waybar sway-notification-center kitty nautilus nwg-look \
+        sway swaybg swayidle swaylock waybar sway-notification-center alacritty nautilus nwg-look \
         fuzzel wlogout \
         fcitx5 fcitx5-config-qt fcitx5-bamboo fcitx5-frontend-gtk3 fcitx5-frontend-gtk4 fcitx5-frontend-qt5 fcitx5-frontend-qt6 \
         grim slurp swappy wl-clipboard cliphist \
@@ -38,7 +38,7 @@ if [[ "$DISTRO_LIKE" == *"debian"* ]] || [[ "$DISTRO_LIKE" == *"ubuntu"* ]]; the
         pipx curl tar fonts-font-awesome
 elif [[ "$DISTRO_LIKE" == *"fedora"* ]] || [[ "$DISTRO_ID" == "fedora" ]]; then
     sudo dnf install -y \
-        sway swaybg swayidle swaylock waybar kitty nautilus nwg-look \
+        sway swaybg swayidle swaylock waybar alacritty nautilus nwg-look \
         fuzzel wlogout \
         fcitx5 fcitx5-configtool fcitx5-bamboo fcitx5-gtk fcitx5-qt \
         grim slurp swappy wl-clipboard cliphist \
@@ -56,7 +56,7 @@ elif [[ "$DISTRO_LIKE" == *"fedora"* ]] || [[ "$DISTRO_ID" == "fedora" ]]; then
     fi
 elif [[ "$DISTRO_LIKE" == *"arch"* ]] || [[ "$DISTRO_ID" == "arch" ]]; then
     sudo pacman -S --needed --noconfirm \
-        sway swaybg swayidle swaylock waybar swaync kitty nautilus nwg-look \
+        sway swaybg swayidle swaylock waybar swaync alacritty nautilus nwg-look \
         fuzzel wlogout \
         fcitx5 fcitx5-configtool fcitx5-bamboo fcitx5-gtk fcitx5-qt \
         grim slurp swappy wl-clipboard cliphist \
@@ -114,7 +114,7 @@ echo -e "${YELLOW}${BOLD}Lưu ý:${NC} 'view-launcher' (https://github.com/hieun
 
 # 5. Symlink các thư mục .config vào repo
 echo -e "${YELLOW}[5/7]${NC} Tạo symlink .config..."
-CONFIG_DIRS=(fcitx fcitx5 fuzzel nwg-look sway swaync waybar waypaper kitty nvim gtk-3.0 gtk-4.0 wlogout tmux)
+CONFIG_DIRS=(fcitx fcitx5 fuzzel nwg-look sway swaync waybar waypaper alacritty nvim gtk-3.0 gtk-4.0 wlogout tmux)
 SHARED_DIRS=(autostart environment.d)
 
 BACKUP_DIR="$HOME/.dotfiles-setup-backup-$(date +%Y%m%d%H%M%S)"

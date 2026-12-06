@@ -25,13 +25,15 @@ After setup finishes, log out and log back in to apply group permissions and env
 
 ## Managed Configurations
 
+- **GNOME**: `.config/autostart/session-theme-gnome.desktop` loads the GNOME profile in `.config/session-theme/defaults/`. Per-session appearance snapshots live under `${XDG_STATE_HOME:-~/.local/state}/session-theme/`.
+- **Sway configuration order**: `.config/sway/config` loads the numbered files in `conf.d/`. Edit the relevant file there and keep Sway scripts and themes in `scripts/` and `themes/`.
 - **Sway**: `~/.config/sway/` (bindings, display modes, scripts)
 - **Waybar**: `~/.config/waybar/` (status bar, Graphite theme)
 - **SwayNC**: `~/.config/swaync/` (notification center)
 - **Fuzzel**: `~/.config/fuzzel/` (app launcher)
 - **Wlogout**: `~/.config/wlogout/` (power menu)
 - **Waypaper**: `~/.config/waypaper/` (wallpaper manager, swaybg backend)
-- **Terminal & Shell**: `~/.config/kitty/`, `.bashrc`, `.zshrc`
+- **Terminal & Shell**: `~/.config/alacritty/`, `.bashrc`, `.zshrc`
 - **Editor & Multiplexer**: `~/.config/nvim/`, `~/.config/tmux/`
 - **Input & Theming**: `~/.config/fcitx5/`, `~/.config/nwg-look/`, `~/.config/gtk-3.0/`, `~/.config/gtk-4.0/`
 

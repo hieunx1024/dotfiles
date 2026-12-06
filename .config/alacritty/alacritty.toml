@@ -1,0 +1,44 @@
+# ==============================================================================
+# ALACRITTY CONFIGURATION
+# Ported from Kitty configuration
+# ==============================================================================
+
+[general]
+import = [
+    "~/.config/alacritty/current-theme.toml"
+]
+
+[window]
+padding = { x = 10, y = 0 }
+dynamic_padding = false
+decorations = "None"
+
+[font]
+size = 12.0
+
+[font.normal]
+family = "JetBrainsMono Nerd Font Mono"
+style = "Regular"
+
+[font.bold]
+family = "JetBrainsMono Nerd Font Mono"
+style = "Bold"
+
+[font.italic]
+family = "JetBrainsMono Nerd Font Mono"
+style = "Italic"
+
+[font.bold_italic]
+family = "JetBrainsMono Nerd Font Mono"
+style = "Bold Italic"
+
+[cursor]
+style = { shape = "Beam", blinking = "Off" }
+
+[mouse]
+hide_when_typing = true
+
+[[keyboard.bindings]]
+key = "Return"
+mods = "Shift"
+chars = "\u001B\r"
