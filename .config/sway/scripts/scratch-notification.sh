@@ -4,6 +4,9 @@ set -u
 
 app="${1:-}"
 
+# Đóng panel SwayNC một cách mượt mà sau khi action được kích hoạt (tránh race condition với unrealize)
+(sleep 0.25 && swaync-client -cp) >/dev/null 2>&1 &
+
 if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || [ "${XDG_CURRENT_DESKTOP:-}" = "Hyprland" ]; then
     case "$app" in
         viber)
@@ -17,15 +20,5 @@ if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || [ "${XDG_CURRENT_DESKTOP:-}" = "
             ;;
     esac
 elif [ -n "${SWAYSOCK:-}" ] || [ "${XDG_CURRENT_DESKTOP:-}" = "sway" ]; then
-    case "$app" in
-        viber)
-            swaymsg '[app_id="(?i)viber"] scratchpad show' 2>/dev/null || swaymsg '[class="(?i)viber.*"] scratchpad show' 2>/dev/null
-            ;;
-        discord)
-            swaymsg '[class="(?i)discord"] scratchpad show' 2>/dev/null || swaymsg '[app_id="(?i)(discord|vesktop|webcord)"] scratchpad show' 2>/dev/null
-            ;;
-        spotify)
-            swaymsg '[class="(?i)spotify"] scratchpad show' 2>/dev/null
-            ;;
-    esac
+    "$HOME/.config/sway/scripts/scratch-toggle.sh" "$app" --show
 fi

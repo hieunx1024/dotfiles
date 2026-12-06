@@ -4,10 +4,10 @@
 # - Cắm Sạc: 20 phút (1200s) khóa màn hình, 10s sau tắt màn hình
 # - Tự động tôn trọng nút "Chặn khóa màn hình" (Idle Inhibitor) trên Waybar
 
-PID_FILE="/tmp/sway-idle-manager.pid"
+PID_FILE="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/sway-idle-manager.pid"
 if [ -f "$PID_FILE" ]; then
-    OLD_PID=$(cat "$PID_FILE")
-    if kill -0 "$OLD_PID" 2>/dev/null; then
+    OLD_PID=$(cat "$PID_FILE" 2>/dev/null)
+    if [ -n "$OLD_PID" ] && kill -0 "$OLD_PID" 2>/dev/null; then
         kill "$OLD_PID" 2>/dev/null
         sleep 0.1
     fi
@@ -90,7 +90,8 @@ update_idle() {
             timeout 1200 "$LOCK_SCRIPT" \
             timeout 1210 'swaymsg "output * dpms off"' \
             resume 'swaymsg "output * dpms on"' \
-            before-sleep "$LOCK_SCRIPT" &
+            before-sleep "$LOCK_SCRIPT" \
+            after-resume "$HOME/.config/sway/scripts/power-profile.sh --restore" &
         CURRENT_PID=$!
     else
         # Dùng pin (Battery): 10 phút (600s) lock, 610s (sau đó 10s) tắt màn hình
@@ -98,7 +99,8 @@ update_idle() {
             timeout 600 "$LOCK_SCRIPT" \
             timeout 610 'swaymsg "output * dpms off"' \
             resume 'swaymsg "output * dpms on"' \
-            before-sleep "$LOCK_SCRIPT" &
+            before-sleep "$LOCK_SCRIPT" \
+            after-resume "$HOME/.config/sway/scripts/power-profile.sh --restore" &
         CURRENT_PID=$!
     fi
 }

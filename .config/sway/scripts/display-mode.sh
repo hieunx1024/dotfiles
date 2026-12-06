@@ -10,7 +10,7 @@ SECONDARY=$(swaymsg -t get_outputs | jq -r --arg prim "$PRIMARY" '.[] | select(.
 
 # Kiểm tra nếu không có màn hình ngoài
 if [ -z "$SECONDARY" ]; then
-    notify-send -u critical "Cấu hình Màn hình" "Không tìm thấy màn hình ngoài nào được kết nối!"
+    notify-send -u critical "Display" "No external display detected"
     # Đảm bảo màn hình laptop luôn bật nếu không có màn hình ngoài
     swaymsg output "$PRIMARY" enable position 0 0
     exit 1
@@ -22,15 +22,20 @@ PRIMARY_HEIGHT=$(swaymsg -t get_outputs | jq -r --arg prim "$PRIMARY" '.[] | sel
 SECONDARY_WIDTH=$(swaymsg -t get_outputs | jq -r --arg sec "$SECONDARY" '.[] | select(.name == $sec) | .current_mode.width // .modes[0].width')
 SECONDARY_HEIGHT=$(swaymsg -t get_outputs | jq -r --arg sec "$SECONDARY" '.[] | select(.name == $sec) | .current_mode.height // .modes[0].height')
 
-# Dự phòng nếu không lấy được độ phân giải
+# Dự phòng nếu không lấy được độ phân giải hoặc bị lỗi EDID (tụt về 640x480)
+if [ "$SECONDARY" = "HDMI-A-1" ] && { [ -z "$SECONDARY_WIDTH" ] || [ "$SECONDARY_WIDTH" -lt 1920 ]; }; then
+    SECONDARY_WIDTH=1920
+    SECONDARY_HEIGHT=1080
+    swaymsg output HDMI-A-1 mode --custom 1920x1080@100Hz 2>/dev/null
+fi
 PRIMARY_WIDTH=${PRIMARY_WIDTH:-1920}
 PRIMARY_HEIGHT=${PRIMARY_HEIGHT:-1080}
 SECONDARY_WIDTH=${SECONDARY_WIDTH:-1920}
 SECONDARY_HEIGHT=${SECONDARY_HEIGHT:-1080}
 
-OPTIONS="󰌢  Chỉ màn hình laptop     (Tắt màn hình ngoài)\n󰍹  Chỉ màn hình ngoài      (Tắt màn hình laptop)\n󰍺  Mở rộng sang phải       (Laptop ← | → Màn ngoài)\n󰍺  Mở rộng sang trái       (Màn ngoài ← | → Laptop)\n󰍺  Mở rộng lên trên        (Màn ngoài ↑ / ↓ Laptop)\n󰍻  Phản chiếu màn hình     (Nhân bản Mirror)"
+OPTIONS="󰌢  Laptop Only\n󰍹  External Only\n󰍺  Extend Right\n󰍺  Extend Left\n󰍺  Extend Above\n󰍻  Mirror"
 
-CHOICE=$(echo -e "$OPTIONS" | fuzzel -d -w 52 -l 6 -p "󰍹 Display Mode ❯ ")
+CHOICE=$(echo -e "$OPTIONS" | fuzzel -d -w 24 -l 6 -p "󰍹 Display ❯ ")
 
 # Hàm dọn dẹp các tiến trình wl-mirror cũ
 cleanup_mirror() {
@@ -38,54 +43,51 @@ cleanup_mirror() {
 }
 
 case "$CHOICE" in
-    *"Chỉ màn hình laptop"*)
+    *"Laptop Only"*)
         cleanup_mirror
         # Bật màn hình laptop trước
         swaymsg output "$PRIMARY" enable position 0 0
-        # Đưa toàn bộ workspace về màn hình laptop
-        for i in {1..10}; do
-            swaymsg workspace number $i, move workspace to output "$PRIMARY"
-        done
-        # Tắt màn hình ngoài
+        # Tắt màn hình ngoài: sway tự dời các workspace sang màn laptop mà không tạo workspace rỗng
         swaymsg output "$SECONDARY" disable
-        notify-send "Cấu hình Màn hình" "Đã chuyển sang chỉ sử dụng màn hình Laptop ($PRIMARY)"
+        notify-send -t 1500 -h string:x-canonical-private-synchronous:display \
+            -i video-display "Display" "Laptop Only ($PRIMARY)"
         ;;
-    *"Chỉ màn hình ngoài"*)
+    *"External Only"*)
         cleanup_mirror
         # Bật màn hình ngoài tại vị trí 0 0
         swaymsg output "$SECONDARY" enable position 0 0
-        # Đưa toàn bộ workspace về màn hình ngoài (tự động kế thừa toàn bộ workspace)
-        for i in {1..10}; do
-            swaymsg workspace number $i, move workspace to output "$SECONDARY"
-        done
-        # Tắt màn hình laptop
+        # Tắt màn hình laptop: sway tự dời các workspace sang màn ngoài mà không tạo workspace rỗng
         swaymsg output "$PRIMARY" disable
-        notify-send "Cấu hình Màn hình" "Đã chuyển sang màn ngoài ($SECONDARY) & tắt màn Laptop"
+        notify-send -t 1500 -h string:x-canonical-private-synchronous:display \
+            -i video-display "Display" "External Only ($SECONDARY)"
         ;;
-    *"Mở rộng sang phải"*)
+    *"Extend Right"*)
         cleanup_mirror
         # Màn hình laptop làm tham chiếu ở (0, 0), màn ngoài ở bên phải (primary_width, 0)
         swaymsg output "$PRIMARY" enable position 0 0
         swaymsg output "$SECONDARY" enable position "$PRIMARY_WIDTH" 0
-        notify-send "Cấu hình Màn hình" "Mở rộng: Màn laptop ($PRIMARY) bên TRÁI, Màn ngoài ($SECONDARY) bên PHẢI"
+        notify-send -t 1500 -h string:x-canonical-private-synchronous:display \
+            -i video-display "Display" "Extend: Laptop ← | → External"
         ;;
-    *"Mở rộng sang trái"*)
+    *"Extend Left"*)
         cleanup_mirror
         # Màn hình laptop làm tham chiếu ở (secondary_width, 0), màn ngoài ở bên trái (0, 0)
         swaymsg output "$SECONDARY" enable position 0 0
         swaymsg output "$PRIMARY" enable position "$SECONDARY_WIDTH" 0
-        notify-send "Cấu hình Màn hình" "Mở rộng: Màn ngoài ($SECONDARY) bên TRÁI, Màn laptop ($PRIMARY) bên PHẢI"
+        notify-send -t 1500 -h string:x-canonical-private-synchronous:display \
+            -i video-display "Display" "Extend: External ← | → Laptop"
         ;;
-    *"Mở rộng lên trên"*)
+    *"Extend Above"*)
         cleanup_mirror
         # Màn hình ngoài làm tham chiếu ở (0, 0), màn laptop ở dưới (0, secondary_height)
         swaymsg output "$SECONDARY" enable position 0 0
         swaymsg output "$PRIMARY" enable position 0 "$SECONDARY_HEIGHT"
-        notify-send "Cấu hình Màn hình" "Mở rộng: Màn ngoài ($SECONDARY) ở TRÊN, Màn laptop ($PRIMARY) ở DƯỚI"
+        notify-send -t 1500 -h string:x-canonical-private-synchronous:display \
+            -i video-display "Display" "Extend: External ↑ / ↓ Laptop"
         ;;
-    *"Phản chiếu màn hình"*)
+    *"Mirror"*)
         if ! command -v wl-mirror >/dev/null 2>&1; then
-            notify-send -u critical "Cấu hình Màn hình" "Chưa cài đặt wl-mirror!\nVui lòng chạy: sudo apt install wl-mirror"
+            notify-send -u critical "Display" "wl-mirror is not installed"
             exit 1
         fi
         cleanup_mirror
@@ -93,9 +95,9 @@ case "$CHOICE" in
         swaymsg output "$PRIMARY" enable position 0 0
         # Bật màn ngoài ở vị trí biệt lập (4000, 0) để khóa chuột không bị trôi
         swaymsg output "$SECONDARY" enable position 4000 0
-        # Ép toàn bộ workspace (1-10) về màn hình laptop để wl-mirror kế thừa trọn vẹn
-        for i in {1..10}; do
-            swaymsg workspace number $i, move workspace to output "$PRIMARY"
+        # Chỉ dời các workspace đang thực sự mở về màn hình laptop để wl-mirror kế thừa trọn vẹn
+        for ws in $(swaymsg -t get_workspaces 2>/dev/null | jq -r '.[].num // empty'); do
+            swaymsg "workspace number $ws, move workspace to output $PRIMARY" 2>/dev/null
         done
         
         # Đợi màn hình ngoài thực sự active trước khi khởi chạy wl-mirror
@@ -108,7 +110,8 @@ case "$CHOICE" in
         
         # Chạy wl-mirror toàn màn hình trên màn ngoài để phản chiếu màn laptop
         wl-mirror -b screencopy-shm --fullscreen-output "$SECONDARY" "$PRIMARY" >/dev/null 2>&1 &
-        notify-send "Cấu hình Màn hình" "Đã phản chiếu màn hình (wl-mirror) - Kế thừa trọn vẹn toàn bộ workspace"
+        notify-send -t 1500 -h string:x-canonical-private-synchronous:display \
+            -i video-display "Display" "Mirroring ($PRIMARY ➔ $SECONDARY)"
         ;;
     *)
         exit 1

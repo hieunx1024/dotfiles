@@ -21,6 +21,7 @@ sway_pid() {
 }
 COMP_PID=$(sway_pid); COMP_NAME=sway
 compositor_alive() { [ -z "$COMP_PID" ] || [ "$(cat "/proc/$COMP_PID/comm" 2>/dev/null)" = "$COMP_NAME" ]; }
+restart_delay=1
 while true; do
     # waybar sinh "swaync-client -swb" cho module thông báo; waybar bị tắt/crash thì nó mồ côi và tích tụ
     # (03/10: 12 cái sót sau một phiên). Waybar chạy nó qua "sh -c" nên cha bình thường là sh; cái mồ côi
@@ -29,10 +30,22 @@ while true; do
         pp=$(awk '/^PPid:/{print $2}' "/proc/$c/status" 2>/dev/null)
         { [ "$pp" = 1 ] || [ "$(cat "/proc/$pp/comm" 2>/dev/null)" = systemd ]; } && kill "$c" 2>/dev/null
     done
+    started_at=$SECONDS
     waybar
     rc=$?
     case $rc in
-        134 | 139) compositor_alive || exit 0; notify-send -u low "Waybar" "Waybar bị crash (mã $rc), đang khởi động lại"; sleep 1 ;;
+        134 | 139)
+            compositor_alive || exit 0
+            if (( SECONDS - started_at >= 60 )); then
+                restart_delay=1
+            fi
+            if (( restart_delay == 1 )); then
+                notify-send -u low "Waybar" "Waybar bị crash (mã $rc), đang khởi động lại"
+            fi
+            sleep "$restart_delay"
+            compositor_alive || exit 0
+            restart_delay=$((restart_delay < 16 ? restart_delay * 2 : 30))
+            ;;
         *) exit $rc ;;
     esac
 done

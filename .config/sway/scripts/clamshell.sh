@@ -37,7 +37,8 @@ case "$ACTION" in
             # workspace đang xem (vòng lặp "workspace number 1..10" cũ tạo workspace rỗng và để
             # con trỏ ở workspace 10 sau khi gập máy)
             swaymsg output "$PRIMARY" disable
-            notify-send "Chế độ Clamshell" "Đã gập máy: Màn hình laptop tắt, hiển thị trên màn ngoài ($SECONDARY)." -i video-display
+            notify-send -t 1500 -h string:x-canonical-private-synchronous:display \
+                "Clamshell" "Lid closed: using external display ($SECONDARY)" -i video-display
         fi
         ;;
     open|lid:off)
@@ -49,7 +50,8 @@ case "$ACTION" in
             PRIMARY_WIDTH=$(swaymsg -t get_outputs 2>/dev/null | jq -r --arg prim "$PRIMARY" '.[] | select(.name == $prim) | .current_mode.width // .modes[0].width')
             PRIMARY_WIDTH=${PRIMARY_WIDTH:-1920}
             swaymsg output "$SECONDARY" enable position "$PRIMARY_WIDTH" 0
-            notify-send "Chế độ Màn hình" "Đã mở máy: Bật lại màn hình laptop ($PRIMARY)." -i video-display
+            notify-send -t 1500 -h string:x-canonical-private-synchronous:display \
+                "Display" "Lid opened: restored laptop display ($PRIMARY)" -i video-display
         fi
         ;;
 esac

@@ -9,7 +9,7 @@ FOCUSED_JSON=$(swaymsg -t get_tree | jq '.. | select(.type?) | select(.focused==
 PID=$(echo "$FOCUSED_JSON" | jq -r '.pid // empty')
 NAME=$(echo "$FOCUSED_JSON" | jq -r '.name // .window_properties.title // "ứng dụng"')
 
-if [ -n "$PID" ] && [ "$PID" -gt 0 ]; then
+if [[ "$PID" =~ ^[0-9]+$ ]] && [ "$PID" -gt 1 ]; then
     PNAME=$(ps -p "$PID" -o comm= 2>/dev/null)
 
     # Recursively kill all child processes then parent
@@ -28,7 +28,7 @@ if [ -n "$PID" ] && [ "$PID" -gt 0 ]; then
         pkill -9 -f "editors_helper" 2>/dev/null
     fi
 
-    notify-send -t 2000 -i application-exit "Force Kill" "Đã ép dừng: $NAME"
+    notify-send -t 2000 -i application-exit "Force Kill" "Killed: $NAME"
 else
     # Fallback to standard sway kill
     swaymsg kill

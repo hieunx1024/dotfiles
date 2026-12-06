@@ -16,7 +16,7 @@ if [ -f "$WALLPAPER" ]; then
 
     echo "Current wallpaper: $WALLPAPER"
     echo "Updating SDDM wallpaper..."
-    cp "$WALLPAPER" "$TARGET"
+    cp --remove-destination "$WALLPAPER" "$TARGET" && chmod 644 "$TARGET"
     
     if [ $? -eq 0 ]; then
         # notify-send "SDDM Wallpaper" "Đã cập nhật ảnh nền SDDM thành công!" -i image-x-generic

@@ -31,14 +31,14 @@ start_nightlight() {
     wlsunset -t "$temp" -T "$((temp + 1))" >/dev/null 2>&1 &
     echo "$temp" > "$STATE_FILE"
     notify-send -h string:x-canonical-private-synchronous:nightlight \
-        -i display-brightness-symbolic "Night Light" "Đã bật lọc ánh sáng xanh (${temp}K) 󰖔"
+        -i display-brightness-symbolic "Night Light" "On (${temp}K) 󰖔"
     pkill -RTMIN+1 waybar 2>/dev/null
 }
 
 stop_nightlight() {
     pkill -x wlsunset 2>/dev/null
     notify-send -h string:x-canonical-private-synchronous:nightlight \
-        -i display-brightness-symbolic "Night Light" "Đã tắt lọc ánh sáng xanh 󰃠"
+        -i display-brightness-symbolic "Night Light" "Off 󰃠"
     pkill -RTMIN+1 waybar 2>/dev/null
 }
 
@@ -61,7 +61,7 @@ show_menu() {
     fi
 
     local temps=(6000 5500 5000 4500 4000 3500 3000 2500)
-    local labels=("Dịu nhẹ" "Tự nhiên" "Tiêu chuẩn" "Ấm dịu (Chuẩn)" "Vàng ấm" "Đêm khuya" "Rất ấm" "Siêu ấm")
+    local labels=("Cool" "Natural" "Standard" "Warm" "Cozy" "Night" "Deep Warm" "Candlelight")
     local items=()
 
     for i in "${!temps[@]}"; do
@@ -75,12 +75,12 @@ show_menu() {
     done
 
     if [ "$is_running" = false ]; then
-        items+=("✓ 󰃠 Tắt Night Light")
+        items+=("✓ 󰃠 Turn Off")
     else
-        items+=("  󰃠 Tắt Night Light")
+        items+=("  󰃠 Turn Off")
     fi
 
-    items+=("  󰅖 Đóng menu")
+    items+=("  󰅖 Close")
 
     local choice
     choice=$(printf "%s\n" "${items[@]}" | fuzzel -d \
@@ -90,13 +90,13 @@ show_menu() {
         -w 22 \
         -l 10 \
         -p "󰖔 " \
-        --placeholder="Nhiệt độ..." \
+        --placeholder="Search..." \
         --no-exit-on-keyboard-focus-loss)
 
     [ -z "$choice" ] && exit 0
-    [[ "$choice" == *"Đóng"* ]] && exit 0
+    [[ "$choice" == *"Close"* || "$choice" == *"Đóng"* ]] && exit 0
 
-    if [[ "$choice" == *"Tắt"* ]]; then
+    if [[ "$choice" == *"Turn Off"* || "$choice" == *"Tắt"* ]]; then
         stop_nightlight
     else
         local selected_temp
@@ -124,7 +124,7 @@ adjust_temp() {
     else
         echo "$new_temp" > "$STATE_FILE"
         notify-send -h string:x-canonical-private-synchronous:nightlight \
-            -i display-brightness-symbolic "Night Light" "Đã đặt nhiệt độ màu: ${new_temp}K (Hiện đang tắt)"
+            -i display-brightness-symbolic "Night Light" "Set to ${new_temp}K (Currently off)"
         pkill -RTMIN+1 waybar 2>/dev/null
     fi
 }
