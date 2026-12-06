@@ -26,7 +26,7 @@ write_app_themes() {
     local target="$1" icon_theme="$2" apps="$HYPR/apps"
     ln -sfn "themes/$target.conf" "$apps/kitty/current-theme.conf"
     printf '[main]\nicon-theme=%s\ninclude=%s/fuzzel/themes/%s.ini\n' "$icon_theme" "$apps" "$target" > "$apps/fuzzel/theme.ini"
-    ln -sfn "themes/$target.css" "$apps/swaync/colors.css"
+    [ -d "$apps/swaync/themes" ] && ln -sfn "themes/$target.css" "$apps/swaync/colors.css"
     ln -sfn "themes/$target.css" "$apps/wlogout/colors.css"
 }
 
