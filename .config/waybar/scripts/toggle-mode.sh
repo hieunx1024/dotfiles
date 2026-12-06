@@ -1,13 +1,17 @@
 #!/bin/bash
-# Bật/tắt chế độ minimal của waybar (giống swaybar mặc định).
-# Tắt minimal -> quay về layout đầy đủ với theme hiện tại (~/.config/sway/current_theme).
+# Bật/tắt chế độ của waybar: đầy đủ -> minimal -> mặc định (stock waybar) -> đầy đủ.
 
 WAYBAR_DIR="$HOME/.config/waybar"
 THEME_DIR="$WAYBAR_DIR/themes"
+CUR_MODE=$(basename "$(dirname "$(readlink -f "$WAYBAR_DIR/config.jsonc")")")
 
-if [ "$(basename "$(dirname "$(readlink -f "$WAYBAR_DIR/config.jsonc")")")" = "minimal" ]; then
+if [ "$CUR_MODE" = "minimal" ]; then
+    THEME="default"
+    STYLE="style.css"
+    MSG="Waybar: chế độ mặc định"
+elif [ "$CUR_MODE" = "default" ]; then
     THEME=$(cat "$HOME/.config/sway/current_theme" 2>/dev/null)
-    [ -d "$THEME_DIR/$THEME" ] && [ "$THEME" != "minimal" ] || THEME="monochrome"
+    [ -d "$THEME_DIR/$THEME" ] && [ "$THEME" != "minimal" ] && [ "$THEME" != "default" ] || THEME="monochrome"
 
     STYLE="style.css"
     if [ "$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null)" = "'prefer-light'" ] \

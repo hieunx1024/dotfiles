@@ -17,8 +17,8 @@
 @define-color orange      #c2c0b6;
 
 * {
-    font-family: "JetBrainsMono Nerd Font", "JetBrainsMono Nerd Font Propo", sans-serif;
-    font-size: 11.5px;
+    font-family: "JetBrainsMono Nerd Font Propo", "JetBrainsMono Nerd Font", sans-serif;
+    font-size: 12px;
     font-weight: 600;
     border: none;
     border-radius: 0;
@@ -51,24 +51,31 @@ window#waybar.hidden {
     margin: 0;
 }
 
-/* Ô Workspace hình tròn xoe hoàn hảo, đơn lẻ, không lồng 2 lớp */
+/* Ô Workspace hình tròn hoàn hảo, đơn lẻ, không lồng 2 lớp */
 #workspaces button {
+    box-shadow: none;
+    text-shadow: none;
     padding: 0;
-    margin: 0 2px;
+    margin: 1px 1px;
     min-width: 20px;
     min-height: 20px;
-    border-radius: 50%;
-    font-size: 10.5px;
+    border-radius: 999px;
+    font-size: 10px;
     font-weight: 700;
     background-color: rgba(28, 28, 28, 0.75);
-    border: 1px solid rgba(222, 220, 209, 0.15);
+    border: 1px solid rgba(222, 220, 209, 0.2);
     color: #9c9a92;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+#workspaces button label {
+    padding: 0;
+    margin: 0;
+}
+
 #workspaces button:hover {
     background-color: rgba(45, 45, 45, 0.95);
-    border-color: rgba(222, 220, 209, 0.3);
+    border-color: rgba(222, 220, 209, 0.4);
     color: @fg;
 }
 
@@ -81,7 +88,7 @@ window#waybar.hidden {
 
 #workspaces button.focused {
     background-color: rgba(65, 65, 65, 0.95);
-    border: 1.5px solid rgba(250, 249, 245, 0.9);
+    border: 1px solid rgba(250, 249, 245, 0.95);
     color: #ffffff;
     font-weight: 800;
 }
@@ -104,47 +111,27 @@ window#waybar.hidden {
 }
 
 /* =============================================================================
- * 2. CENTER ISLAND: CLOCK & NOTIFICATION
+ * 2. CENTER ISLAND: CLOCK
  * ============================================================================= */
-#center,
-.group-center,
-.center {
+#clock {
     background-color: rgba(28, 28, 28, 0.92);
     border: 1px solid rgba(222, 220, 209, 0.12);
     border-radius: 999px;
     padding: 0 8px;
     margin: 0;
-}
-
-#center #clock,
-.group-center #clock {
-    padding: 0 5px;
-    margin: 0;
     font-weight: 700;
+    font-size: 10.5px;
     color: #ffffff;
-    background: transparent;
     transition: all 0.2s ease;
 }
 
-#center #custom-notification,
-.group-center #custom-notification {
-    padding: 0 5px;
-    margin: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: @fg;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-#center #clock:hover,
-.group-center #clock:hover,
-#center #custom-notification:hover,
-.group-center #custom-notification:hover {
-    background-color: rgba(222, 220, 209, 0.15);
+#clock:hover {
+    background-color: rgba(45, 45, 45, 0.95);
+    border-color: rgba(222, 220, 209, 0.3);
 }
 
 /* =============================================================================
- * 3. RIGHT ISLAND: STATUS GROUP (Network, Audio, Battery, Tray)
+ * 3. RIGHT ISLAND: STATUS GROUP (Network, Audio, Battery, Notification, Tray)
  * ============================================================================= */
 #status,
 .group-status,
@@ -152,7 +139,7 @@ window#waybar.hidden {
     background-color: rgba(28, 28, 28, 0.92);
     border: 1px solid rgba(222, 220, 209, 0.12);
     border-radius: 999px;
-    padding: 0 8px;
+    padding: 0 4px;
     margin: 0;
 }
 
@@ -160,15 +147,19 @@ window#waybar.hidden {
 #status #network,
 #status #bluetooth,
 #status #pulseaudio,
+#status #custom-backlight,
 #status #battery,
+#status #custom-notification,
 #status #tray,
 .group-status #custom-vpn,
 .group-status #network,
 .group-status #bluetooth,
 .group-status #pulseaudio,
+.group-status #custom-backlight,
 .group-status #battery,
+.group-status #custom-notification,
 .group-status #tray {
-    padding: 0 6px;
+    padding: 0 4px;
     margin: 0;
     border-radius: 999px;
     background: transparent;
@@ -180,14 +171,22 @@ window#waybar.hidden {
 #status #network:hover,
 #status #bluetooth:hover,
 #status #pulseaudio:hover,
+#status #custom-backlight:hover,
 #status #battery:hover,
+#status #custom-notification:hover,
 .group-status #custom-vpn:hover,
 .group-status #network:hover,
 .group-status #bluetooth:hover,
 .group-status #pulseaudio:hover,
-.group-status #battery:hover {
+.group-status #custom-backlight:hover,
+.group-status #battery:hover,
+.group-status #custom-notification:hover {
     background-color: rgba(222, 220, 209, 0.15);
     color: @fg;
+}
+
+#custom-backlight.nightlight {
+    color: @yellow;
 }
 
 #custom-vpn {

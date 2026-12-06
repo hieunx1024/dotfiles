@@ -1,22 +1,15 @@
 {
   "layer": "top",
-  "position": "top",
+  "position": "bottom",
   "height": 22,
-  "margin-top": 2,
+  "margin-top": 1,
   "margin-left": 6,
   "margin-right": 6,
-  "margin-bottom": 1,
-  "spacing": 4,
+  "margin-bottom": 0,
+  "spacing": 3,
   "modules-left": ["sway/workspaces", "sway/mode"],
-  "modules-center": ["group/center"],
+  "modules-center": ["clock"],
   "modules-right": ["group/status"],
-  "group/center": {
-    "orientation": "horizontal",
-    "modules": [
-      "clock",
-      "custom/notification"
-    ]
-  },
   "group/status": {
     "orientation": "horizontal",
     "modules": [
@@ -24,7 +17,9 @@
       "network",
       "bluetooth",
       "pulseaudio",
+      "custom/backlight",
       "battery",
+      "custom/notification",
       "tray"
     ]
   },
@@ -40,14 +35,9 @@
   "clock": {
     "interval": 60,
     "format": "{:%H:%M}",
-    "format-alt": "{:%a, %d %b  %H:%M}",
-    "tooltip-format": "<tt><small>{calendar}</small></tt>",
-    "calendar": {
-      "mode": "month",
-      "format": {
-        "today": "<b><u>{}</u></b>"
-      }
-    }
+    "format-alt": "{:%A, %d/%m/%Y %H:%M}",
+    "tooltip": false,
+    "on-click-right": "~/.config/sway/scripts/calendar-popup.py"
   },
   "custom/vpn": {
     "exec-if": "~/.config/waybar/scripts/vpn-status.sh --check",
@@ -56,17 +46,17 @@
     "return-type": "json",
     "format": "{}",
     "tooltip": true,
-    "on-click": "kitty --app-id floating_network -e ~/.config/sway/scripts/nmtui-themed.sh"
+    "on-click": "alacritty --class floating_network -e ~/.config/sway/scripts/nmtui-themed.sh"
   },
   "network": {
     "interval": 5,
     "format-wifi": "󰖩",
     "format-ethernet": "󰈀",
     "format-disconnected": "󰖪",
-    "tooltip-format-wifi": "󰖩 {essid} ({signalStrength}%)\n󰩟 {ipaddr}\n󰁝 {bandwidthUpBytes}  󰁅 {bandwidthDownBytes}\nClick: Cài đặt mạng",
-    "tooltip-format-ethernet": "󰈀 {ipaddr}\n󰁝 {bandwidthUpBytes}  󰁅 {bandwidthDownBytes}\nClick: Cài đặt mạng",
-    "tooltip-format-disconnected": "Không có kết nối mạng",
-    "on-click": "kitty --app-id floating_network -e ~/.config/sway/scripts/nmtui-themed.sh"
+    "tooltip-format-wifi": "󰖩 {essid} ({signalStrength}%)\n󰩟 {ipaddr}\n󰁝 {bandwidthUpBytes}  󰁅 {bandwidthDownBytes}",
+    "tooltip-format-ethernet": "󰈀 {ipaddr}\n󰁝 {bandwidthUpBytes}  󰁅 {bandwidthDownBytes}",
+    "tooltip-format-disconnected": "Disconnected",
+    "on-click": "alacritty --class floating_network -e ~/.config/sway/scripts/nmtui-themed.sh"
   },
   "bluetooth": {
     "format": "",
@@ -75,7 +65,7 @@
     "format-on": "",
     "format-connected": "󰂱",
     "format-connected-battery": "󰂱 {device_battery_percentage}%",
-    "tooltip-format-connected": "󰂱 {device_alias} ({device_battery_percentage}%)\nClick: Quản lý Bluetooth",
+    "tooltip-format-connected": "󰂱 {device_alias} ({device_battery_percentage}%)",
     "tooltip-format-enumerate-connected": "{device_alias}",
     "tooltip-format-enumerate-connected-battery": "{device_alias}\t{device_battery_percentage}%",
     "on-click": "blueman-manager"
@@ -96,6 +86,17 @@
     "tooltip": true,
     "tooltip-format": "{desc}\n{volume}%"
   },
+  "custom/backlight": {
+    "exec": "~/.config/waybar/scripts/brightness.sh",
+    "interval": "once",
+    "signal": 1,
+    "return-type": "json",
+    "on-click": "~/.config/sway/scripts/night-mode.sh",
+    "on-click-right": "~/.config/sway/scripts/night-mode.sh --menu",
+    "on-scroll-up": "brightnessctl set +5% && pkill -RTMIN+1 waybar",
+    "on-scroll-down": "brightnessctl set 5%- && pkill -RTMIN+1 waybar",
+    "tooltip": true
+  },
   "battery": {
     "interval": 10,
     "states": {
@@ -108,7 +109,7 @@
     "format-plugged": "󰂄 {capacity}%",
     "format-full": "󰁹 {capacity}%",
     "tooltip": true,
-    "tooltip-format": "Dung lượng: {capacity}%\nCông suất: {power:.1f}W\nThời gian: {time}"
+    "tooltip-format": "{capacity}%\n{power:.1f}W\n{time}"
   },
   "custom/notification": {
     "tooltip": true,
@@ -131,7 +132,7 @@
     "escape": true
   },
   "tray": {
-    "spacing": 8,
-    "icon-size": 14
+    "spacing": 6,
+    "icon-size": 13
   }
 }

@@ -21,11 +21,11 @@ fi
 if pgrep -x "wlsunset" > /dev/null; then
     ICON="󰖔" # Monoline Moon icon for Night Light
     CLASS="nightlight"
-    TOOLTIP=$(printf "Độ sáng: %s%%\nNight Light: Đang bật (%sK)\n\n• Chuột trái: Tắt\n• Chuột phải: Đổi nhiệt độ màu\n• Cuộn chuột: Chỉnh độ sáng" "$BRIGHTNESS" "$TEMP")
+    TOOLTIP=$(printf "Brightness: %s%%\nNight Light: %sK" "$BRIGHTNESS" "$TEMP")
 else
     ICON="󰃠" # Monoline Sun icon for normal mode
     CLASS="normal"
-    TOOLTIP=$(printf "Độ sáng: %s%%\nNight Light: Đang tắt (%sK đã lưu)\n\n• Chuột trái: Bật\n• Chuột phải: Đổi nhiệt độ màu\n• Cuộn chuột: Chỉnh độ sáng" "$BRIGHTNESS" "$TEMP")
+    TOOLTIP=$(printf "Brightness: %s%%\nNight Light: Off" "$BRIGHTNESS")
 fi
 
 # Output JSON for Waybar safely using jq

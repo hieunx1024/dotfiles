@@ -1,6 +1,4 @@
-/* Graphite - Neutral Gray & Ivory.
- * Kế thừa layout Waybar đầy đủ rồi thay toàn bộ palette bằng màu Graphite. */
-/* Waybar mở file qua ~/.config/waybar/style.css, nên import tính từ thư mục waybar. */
+/* Import relative to Waybar's active stylesheet path. */
 @import url("themes/gruvbox/style.css");
 
 @define-color bg0         #181818;
@@ -17,7 +15,6 @@
 @define-color gray        #9c9a92;
 @define-color darkgray    #2d2d2d;
 
-/* Giữ tổng thể trung tính; điểm nhấn dùng trắng ngà. */
 #clock {
     color: @fg;
 }

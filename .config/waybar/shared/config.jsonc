@@ -1,10 +1,10 @@
 {
   "layer": "top",
   "position": "bottom",
-  "height": 28,
+  "height": 22,
   "spacing": 4,
-  "modules-left": ["sway/workspaces", "sway/mode", "sway/window"],
-  "modules-center": ["mpris", "clock", "custom/notification"],
+  "modules-left": ["sway/workspaces", "sway/mode"],
+  "modules-center": ["clock", "custom/notification"],
   "modules-right": [
     "idle_inhibitor",
     "group/hardware",
@@ -41,36 +41,14 @@
   "sway/mode": {
     "format": " {}",
   },
-  "sway/window": {
-    "format": "{app_id}",
-    "max-length": 40,
-    "tooltip": false,
-  },
-  "mpris": {
-    "format": "{player_icon} {title}",
-    "format-paused": "{status_icon} <i>{title}</i>",
-    "player-icons": {
-      "default": "󰎆",
-      "spotify": "",
-      "firefox": "󰈹",
-    },
-    "status-icons": {
-      "paused": "󰐊",
-    },
-    "on-click": "playerctl play-pause",
-    "on-click-middle": "playerctl previous",
-    "on-click-right": "playerctl next",
-    "max-length": 30,
-    "tooltip": false,
-  },
   "idle_inhibitor": {
     "format": "{icon}",
     "format-icons": {
       "activated": "󰛐",
       "deactivated": "󰛑",
     },
-    "tooltip-format-activated": "Đang chống tắt màn hình (Màn hình luôn sáng)",
-    "tooltip-format-deactivated": "Tự động tắt màn hình đang bật (Click để chống tắt màn)",
+    "tooltip-format-activated": "Screen lock inhibited",
+    "tooltip-format-deactivated": "Screen lock enabled",
   },
   "bluetooth": {
     "format": "",
@@ -79,7 +57,7 @@
     "format-on": "",
     "format-connected": "󰂱",
     "format-connected-battery": "󰂱 {device_battery_percentage}%",
-    "tooltip-format-connected": "{device_alias} ({device_battery_percentage}%)\nClick: blueman-manager",
+    "tooltip-format-connected": "{device_alias} ({device_battery_percentage}%)",
     "tooltip-format-enumerate-connected": "{device_alias}",
     "tooltip-format-enumerate-connected-battery": "{device_alias}\t{device_battery_percentage}%",
     "on-click": "blueman-manager",
@@ -94,7 +72,7 @@
     "return-type": "json",
     "format": "{}",
     "tooltip": true,
-    "on-click": "kitty --app-id floating_network -e ~/.config/sway/scripts/nmtui-themed.sh",
+    "on-click": "alacritty --class floating_network -e ~/.config/sway/scripts/nmtui-themed.sh",
   },
   "network": {
     "interface": "wl*",
@@ -102,10 +80,10 @@
     "format-wifi": "󰖩",
     "format-ethernet": "󰈀",
     "format-disconnected": "󰖪",
-    "tooltip-format-wifi": "󰖩 {essid} ({signalStrength}%)\n󰩟 {ipaddr}\n󰁝 {bandwidthUpBytes}  󰁅 {bandwidthDownBytes}\nClick: Cài đặt mạng",
-    "tooltip-format-ethernet": "󰈀 {ipaddr}\n󰁝 {bandwidthUpBytes}  󰁅 {bandwidthDownBytes}\nClick: Cài đặt mạng",
-    "tooltip-format-disconnected": "Không có kết nối mạng",
-    "on-click": "kitty --app-id floating_network -e ~/.config/sway/scripts/nmtui-themed.sh",
+    "tooltip-format-wifi": "󰖩 {essid} ({signalStrength}%)\n󰩟 {ipaddr}\n󰁝 {bandwidthUpBytes}  󰁅 {bandwidthDownBytes}",
+    "tooltip-format-ethernet": "󰈀 {ipaddr}\n󰁝 {bandwidthUpBytes}  󰁅 {bandwidthDownBytes}",
+    "tooltip-format-disconnected": "Disconnected",
+    "on-click": "alacritty --class floating_network -e ~/.config/sway/scripts/nmtui-themed.sh",
   },
   "pulseaudio": {
     "format": "{icon} {volume}%",
@@ -127,13 +105,13 @@
     "interval": 2,
     "format": " {usage}%",
     "tooltip": false,
-    "on-click": "kitty --app-id floating_btop -e btop",
+    "on-click": "alacritty --class floating_btop -e btop",
   },
   "memory": {
     "interval": 2,
     "format": "󰘚 {used:0.1f}G",
     "tooltip-format": "Used: {used:0.1f}GiB\nAvailable: {avail:0.1f}GiB\nTotal: {total:0.1f}GiB",
-    "on-click": "kitty --app-id floating_btop -e btop",
+    "on-click": "alacritty --class floating_btop -e btop",
   },
   "temperature": {
     "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
@@ -143,7 +121,7 @@
     "format": "󰔏 {temperatureC}°C",
     "format-critical": "󰔓 {temperatureC}°C",
     "tooltip": false,
-    "on-click": "kitty --app-id floating_btop -e btop",
+    "on-click": "alacritty --class floating_btop -e btop",
   },
   "battery": {
     "interval": 10,
@@ -156,13 +134,13 @@
     "format-charging": "󰂄 {capacity}%",
     "format-plugged": "󰂄 {capacity}%",
     "format-full": "󰁹 {capacity}%",
-    "format-time": "{H} giờ {M} phút",
+    "format-time": "{H}h {M}m",
     "tooltip": true,
-    "tooltip-format": "󰁹 Dung lượng: {capacity}%\nThời gian: {time}\n󱐋 Công suất: {power:.1f}W\n󰋑 Sức khỏe pin: {health}%",
-    "tooltip-format-charging": "󰂄 Đang sạc: {capacity}%\n󱐋 Sạc đầy sau: {time}\n󰚥 Công suất sạc: {power:.1f}W\n󰋑 Sức khỏe pin: {health}%",
-    "tooltip-format-discharging": "󰁹 Đang dùng pin: {capacity}%\n󱐋 Thời gian còn lại: {time}\n󰚥 Công suất xả: {power:.1f}W\n󰋑 Sức khỏe pin: {health}%",
-    "tooltip-format-full": "󰁹 Pin đã sạc đầy (100%)\n󰚥 Đang cắm nguồn điện\n󰋑 Sức khỏe pin: {health}%",
-    "tooltip-format-plugged": "󰂄 Đã cắm nguồn: {capacity}%\n󰋑 Sức khỏe pin: {health}%",
+    "tooltip-format": "󰁹 {capacity}%\n{time}\n󱐋 {power:.1f}W\n󰋑 Health: {health}%",
+    "tooltip-format-charging": "󰂄 {capacity}%\n󱐋 Full in: {time}\n󰚥 {power:.1f}W\n󰋑 Health: {health}%",
+    "tooltip-format-discharging": "󰁹 {capacity}%\n󱐋 Remaining: {time}\n󰚥 {power:.1f}W\n󰋑 Health: {health}%",
+    "tooltip-format-full": "󰁹 Full (100%)\n󰚥 Plugged in\n󰋑 Health: {health}%",
+    "tooltip-format-plugged": "󰂄 Plugged: {capacity}%\n󰋑 Health: {health}%",
   },
   "custom/power-profile": {
     "exec": "~/.config/sway/scripts/power-profile.sh --status",
@@ -178,14 +156,9 @@
   "clock": {
     "interval": 60,
     "format": "{:%H:%M}",
-    "format-alt": "{:%Y-%m-%d %H:%M}",
-    "tooltip-format": "<tt>{calendar}</tt>",
-    "calendar": {
-      "mode": "month",
-      "format": {
-        "today": "<b><u>{}</u></b>"
-      }
-    }
+    "format-alt": "{:%A, %d/%m/%Y %H:%M}",
+    "tooltip": false,
+    "on-click-right": "~/.config/sway/scripts/calendar-popup.py"
   },
   "custom/backlight": {
     "exec": "~/.config/waybar/scripts/brightness.sh",
