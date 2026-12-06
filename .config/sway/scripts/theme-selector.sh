@@ -1,7 +1,7 @@
 #!/bin/bash
 # =============================================================================
 # THEME SELECTOR & SWITCHER FOR SWAY DESKTOP
-# Supports: Sway, Waybar, Kitty, Fuzzel, SwayNC, Wlogout
+# Supports: Sway, Waybar, Alacritty, Fuzzel, SwayNC, Wlogout
 # Usage:
 #   theme-selector.sh              (Opens Fuzzel menu)
 #   theme-selector.sh <theme-name> (Directly applies theme)
@@ -9,15 +9,15 @@
 
 DOTFILES="$HOME/.dotfiles/.config"
 
-# Danh sách theme và mô tả
+# Danh sách theme
 declare -A THEMES
-THEMES["monochrome"]="󰔎  Monochrome        • Pure Black & White Minimalist"
-THEMES["gruvbox"]="󰟡  Gruvbox Dark      • Retro Warm Earth"
-THEMES["tokyonight"]="󰖔  Tokyo Night       • Deep Midnight Blue & Cyan"
-THEMES["graphite"]="󰝤  Graphite          • Neutral Gray & Ivory"
-THEMES["dracula"]="󰄛  Dracula Dark      • Purple & Pink Neon"
-THEMES["white"]="󰄯  Pure White        • High-Contrast Light"
-THEMES["sepia"]="󰷉  Sepia Paper       • Vintage Warm Paper"
+THEMES["monochrome"]="󰔎  Monochrome"
+THEMES["gruvbox"]="󰟡  Gruvbox Dark"
+THEMES["tokyonight"]="󰖔  Tokyo Night"
+THEMES["graphite"]="󰝤  Graphite"
+THEMES["dracula"]="󰄛  Dracula Dark"
+THEMES["white"]="󰄯  Pure White"
+THEMES["sepia"]="󰷉  Sepia Paper"
 
 apply_theme() {
     local target="$1"
@@ -34,18 +34,20 @@ apply_theme() {
     # 1. Cập nhật Sway
     (cd "$HOME/.config/sway" && ln -sfn "themes/${target}.conf" "theme.conf")
 
-    # 2. Cập nhật Waybar (giữ nguyên nếu đang ở chế độ minimal - xem waybar/scripts/toggle-mode.sh)
+    # 2. Cập nhật Waybar (giữ nguyên nếu đang ở chế độ minimal/default - xem waybar/scripts/toggle-mode.sh)
+    local cur_waybar_mode
+    cur_waybar_mode=$(basename "$(dirname "$(readlink -f "$HOME/.config/waybar/config.jsonc")")")
     if [ -d "$HOME/.config/waybar/themes/${target}" ] \
-        && [ "$(basename "$(dirname "$(readlink -f "$HOME/.config/waybar/config.jsonc")")")" != "minimal" ]; then
+        && [ "$cur_waybar_mode" != "minimal" ] && [ "$cur_waybar_mode" != "default" ]; then
         local waybar_config="themes/${target}/config.jsonc"
         [ -e "$HOME/.config/waybar/$waybar_config" ] || waybar_config="shared/config.jsonc"
         (cd "$HOME/.config/waybar" && ln -sfn "$waybar_config" "config.jsonc" && ln -sfn "themes/${target}/style.css" "style.css")
     fi
 
-    # 3. Cập nhật Kitty
-    if [ -f "$HOME/.config/kitty/themes/${target}.conf" ]; then
-        (cd "$HOME/.config/kitty" && ln -sfn "themes/${target}.conf" "current-theme.conf")
-        kill -SIGUSR1 $(pidof kitty) 2>/dev/null || true
+    # 3. Cập nhật Alacritty
+    if [ -f "$HOME/.config/alacritty/themes/${target}.toml" ]; then
+        (cd "$HOME/.config/alacritty" && ln -sfn "themes/${target}.toml" "current-theme.toml")
+        touch "$HOME/.config/alacritty/alacritty.toml" 2>/dev/null || true
     fi
 
     # 4. Cập nhật Fuzzel
@@ -64,21 +66,21 @@ apply_theme() {
         (cd "$HOME/.config/wlogout" && ln -sfn "themes/${target}.css" "colors.css")
     fi
 
+    # Lưu trạng thái theme hiện tại trước khi reload để các tiến trình con đọc đúng theme mới
+    echo "$target" > "$HOME/.config/sway/current_theme"
+
     # 7. Reload Sway (tự động cập nhật màu viền Sway & restart Waybar)
     timeout 2s swaymsg reload >/dev/null 2>&1 || true
-
-    # Lưu trạng thái theme hiện tại
-    echo "$target" > "$HOME/.config/sway/current_theme"
 
     # Hiển thị thông báo
     local title="Dracula Dark"
     [ "$target" = "tokyonight" ] && title="Tokyo Night"
-    [ "$target" = "graphite" ] && title="Graphite (Claude/ChatGPT)"
+    [ "$target" = "graphite" ] && title="Graphite"
     [ "$target" = "gruvbox" ] && title="Gruvbox Dark"
-    [ "$target" = "monochrome" ] && title="Monochrome (Đen Trắng)"
-    [ "$target" = "white" ] && title="Pure White (Trắng Đen)"
-    [ "$target" = "sepia" ] && title="Sepia Paper (Giấy Cổ)"
-    timeout 2s notify-send "Giao diện hệ thống" "Đã chuyển sang theme: $title" -i preferences-desktop-theme || true
+    [ "$target" = "monochrome" ] && title="Monochrome"
+    [ "$target" = "white" ] && title="Pure White"
+    [ "$target" = "sepia" ] && title="Sepia Paper"
+    timeout 2s notify-send "Theme" "Switched to $title" -i preferences-desktop-theme || true
 }
 
 # Nếu có tham số truyền vào -> áp dụng trực tiếp
@@ -90,7 +92,7 @@ fi
 # Nếu không có tham số -> Mở menu Fuzzel
 MENU_OPTIONS="${THEMES["monochrome"]}\n${THEMES["gruvbox"]}\n${THEMES["tokyonight"]}\n${THEMES["graphite"]}\n${THEMES["dracula"]}\n${THEMES["white"]}\n${THEMES["sepia"]}"
 
-SELECTED=$(echo -e "$MENU_OPTIONS" | fuzzel --dmenu --prompt="󰔎 Theme ❯ " --width=52 --lines=7)
+SELECTED=$(echo -e "$MENU_OPTIONS" | fuzzel --dmenu --prompt="󰔎 Theme ❯ " --width=24 --lines=7)
 
 [ -z "$SELECTED" ] && exit 0
 
