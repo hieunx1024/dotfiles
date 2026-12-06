@@ -43,23 +43,12 @@ cleanup() {
     [ -n "$SLEEP_PID" ] && kill "$SLEEP_PID" 2>/dev/null   # sleep chờ của chính script
     others=$(other_sessions)
     if [ -z "$others" ]; then
-        if [ "$(systemctl --user show-environment | sed -n 's/^XMODIFIERS=//p')" = "@im=fcitx" ]; then
-            run dbus-update-activation-environment XMODIFIERS=   # trước: dbus đồng bộ ngược sang systemd
-            run systemctl --user unset-environment XMODIFIERS
-        fi
+        run dbus-update-activation-environment HYPRLAND_INSTANCE_SIGNATURE= HYPRLAND_CMD= XMODIFIERS=
+        run systemctl --user unset-environment HYPRLAND_INSTANCE_SIGNATURE HYPRLAND_CMD XMODIFIERS
         if [ -x "$HOME/.config/session-theme/session-theme.sh" ]; then
             run "$HOME/.config/session-theme/session-theme.sh" gnome
         fi
         run systemctl --user stop $SERVICES
-        # App đóng muộn có thể gọi portal/swaync lên lại trong khoảng trống giữa 2 phiên -> canh thêm 15s
-        for _ in 1 2 3 4 5; do
-            [ -n "$DRY_RUN" ] && break
-            sleep 3
-            [ -n "$(other_sessions)" ] && break
-            for u in $SERVICES; do
-                case "$(systemctl --user is-active "$u" 2>/dev/null)" in active|activating) run systemctl --user stop "$u" ;; esac
-            done
-        done
     else
         log "còn phiên khác ($others) - giữ nguyên service dùng chung"
     fi

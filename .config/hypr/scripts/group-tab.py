@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import fcntl
 import os
 import sys
 import json
@@ -83,7 +84,8 @@ def clean_name(cls):
         return last if not last.islower() else last.capitalize()
     return cls if not cls.islower() else cls.capitalize()
 
-CACHE_FILE = f'/dev/shm/hypr_grouptab_{UID}.json'
+CACHE_FILE = f'{XRD}/hypr-grouptab-{HIS}.json'
+CACHE_TTL = 0.06
 
 def query_hypr(cmd):
     try:
@@ -103,28 +105,20 @@ def query_hypr(cmd):
 
 current_state = {'type': 'none', 'active_addr': '', 'tabs': []}
 
-def refresh_state():
-    global current_state
-    # Check if another tab recently queried and cached the state (within 60ms)
-    try:
-        if os.path.exists(CACHE_FILE):
-            st = os.stat(CACHE_FILE)
-            if time.time() - st.st_mtime < 0.06:
-                with open(CACHE_FILE, 'r', encoding='utf-8') as f:
-                    current_state = json.load(f)
-                    return
-    except Exception:
-        pass
-
+def query_state():
     act = query_hypr('j/activewindow')
-    if not act or not act.get('address'):
-        current_state = {'type': 'none', 'active_addr': '', 'tabs': []}
+    if act is None:
+        return None
+    if not act.get('address'):
+        state = {'type': 'none', 'active_addr': '', 'tabs': []}
     else:
         act_addr = act.get('address')
         grouped = act.get('grouped', [])
 
         if grouped and len(grouped) > 1:
-            clients = query_hypr('j/clients') or []
+            clients = query_hypr('j/clients')
+            if clients is None:
+                return None
             addr_map = {c['address']: c for c in clients}
             tabs = []
             for addr in grouped:
@@ -135,25 +129,47 @@ def refresh_state():
                         'name': clean_name(c.get('class', '')),
                         'title': c.get('title', '')
                     })
-            current_state = {
+            state = {
                 'type': 'grouped',
                 'active_addr': act_addr,
                 'tabs': tabs
             }
         else:
             name = clean_name(act.get('class', ''))
-            current_state = {
+            state = {
                 'type': 'single',
                 'active_addr': act_addr,
                 'tabs': [{'addr': act_addr, 'name': name, 'title': act.get('title', '')}]
             }
+    return state
 
-    # Save to shared RAM cache for sibling tabs
+
+def refresh_state(event=""):
+    global current_state
     try:
-        with open(CACHE_FILE, 'w', encoding='utf-8') as f:
-            json.dump(current_state, f)
-    except Exception:
-        pass
+        with open(CACHE_FILE, 'a+', encoding='utf-8') as cache:
+            fcntl.flock(cache, fcntl.LOCK_EX)
+            cache.seek(0)
+            try:
+                snapshot = json.load(cache)
+            except ValueError:
+                snapshot = {}
+            if snapshot.get('event') == event and time.monotonic() - snapshot['time'] < CACHE_TTL:
+                current_state = snapshot['state']
+                return
+
+            state = query_state()
+            if state is None:
+                return
+            current_state = state
+            cache.seek(0)
+            cache.truncate()
+            json.dump({'event': event, 'time': time.monotonic(), 'state': state}, cache)
+    except OSError:
+        state = query_state()
+        if state is not None:
+            current_state = state
+
 
 def format_tab(tab_idx):
     stype = current_state.get('type', 'none')
@@ -187,8 +203,14 @@ def format_tab(tab_idx):
     return json.dumps({"text": "", "class": "empty", "tooltip": ""})
 
 def main():
-    refresh_state()
-    print(format_tab(INDEX), flush=True)
+    last_output = None
+
+    def publish():
+        nonlocal last_output
+        output = format_tab(INDEX)
+        if output != last_output:
+            print(output, flush=True)
+            last_output = output
 
     while True:
         try:
@@ -198,6 +220,8 @@ def main():
 
             with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
                 s.connect(SOCKET2_PATH)
+                refresh_state()
+                publish()
                 f = s.makefile('r', encoding='utf-8')
                 while True:
                     line = f.readline()
@@ -212,11 +236,11 @@ def main():
                         if addr in known_addrs:
                             if current_state['active_addr'] != addr:
                                 current_state['active_addr'] = addr
-                                print(format_tab(INDEX), flush=True)
+                                publish()
                             continue
                         else:
-                            refresh_state()
-                            print(format_tab(INDEX), flush=True)
+                            refresh_state(line)
+                            publish()
                             continue
 
                     # Structure change events: need full refresh
@@ -226,15 +250,16 @@ def main():
                         'destroyworkspace>>', 'createworkspace>>', 'fullscreen>>',
                         'moveintoalias>>'
                     ]):
-                        refresh_state()
-                        print(format_tab(INDEX), flush=True)
+                        refresh_state(line)
+                        publish()
+            time.sleep(1)
         except BrokenPipeError:
             sys.exit(0)
         except Exception:
             time.sleep(1)
             try:
                 refresh_state()
-                print(format_tab(INDEX), flush=True)
+                publish()
             except (BrokenPipeError, Exception):
                 sys.exit(0)
 

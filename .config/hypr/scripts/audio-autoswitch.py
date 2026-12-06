@@ -4,105 +4,117 @@ Chỉ phản ứng khi có sự kiện KẾT NỐI MỚI - không ép lại mỗ
 đè lên lựa chọn thủ công (Super+Shift+A) giữa 2 lần sự kiện.
 """
 
+import contextlib
+import fcntl
 import json
 import os
-import re
+from pathlib import Path
+import selectors
 import signal
 import subprocess
 import time
 
-PID_FILE = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "hypr-audio-autoswitch.pid")
 
-
-# Ubuntu không dọn tiến trình khi logout (KillUserProcesses=no): bản sót lại sẽ chạy song song với
-# phiên sau (GNOME/Hyprland/sway) và tranh nhau đổi audio. Theo dõi compositor đã khởi chạy mình
-# (đi ngược cây tiến trình; dự phòng: sway = chủ socket $SWAYSOCK, Hyprland = dòng 1 hyprland.lock) - nó chết thì thoát.
-# Kiểm tra qua /proc, không mở IPC (mở/đóng IPC mỗi 2s làm sway log lỗi liên tục).
-def _compositor_pid():
-    sock = os.environ.get("SWAYSOCK")
-    if sock:
-        # KHÔNG suy PID từ tên socket: sway dùng lại SWAYSOCK sót trong env làm tên socket, số trong tên có
-        # thể là PID của sway cũ đã chết. Đi ngược cây tiến trình, không thấy thì hỏi ai đang giữ socket.
-        pid = os.getppid()
-        while pid > 1:
-            try:
-                with open(f"/proc/{pid}/comm") as f:
-                    if f.read().strip() == "sway":
-                        return pid, "sway"
-                with open(f"/proc/{pid}/status") as f:
-                    pid = int(next(l for l in f if l.startswith("PPid:")).split()[1])
-            except (OSError, StopIteration, ValueError):
-                break
+def compositor_pid(runtime, signature):
+    # Hyprland may launch autostart commands before writing its lock file.
+    pid = os.getppid()
+    while pid > 1:
         try:
-            out = subprocess.run(["ss", "-xlpH"], capture_output=True, text=True).stdout
-            for line in out.splitlines():
-                parts = line.split()
-                if len(parts) > 4 and parts[4] == sock:
-                    m = re.search(r"pid=(\d+)", line)
-                    if m:
-                        return int(m.group(1)), "sway"
-        except OSError:
-            pass
-        return None, None
-    sig = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")
-    if sig:
-        # exec-once chạy TRƯỚC khi Hyprland tạo hyprland.lock -> tìm Hyprland trong cây tiến trình trước
-        pid = os.getppid()
-        while pid > 1:
-            try:
-                with open(f"/proc/{pid}/comm") as f:
-                    if f.read().strip() == "Hyprland":
-                        return pid, "Hyprland"
-                with open(f"/proc/{pid}/status") as f:
-                    pid = int(next(l for l in f if l.startswith("PPid:")).split()[1])
-            except (OSError, StopIteration, ValueError):
-                break
-        runtime = os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
-        try:
-            with open(os.path.join(runtime, "hypr", sig, "hyprland.lock")) as f:
-                return int(f.readline().strip()), "Hyprland"
-        except (OSError, ValueError):
-            pass
-    return None, None
-
-
-COMPOSITOR_PID, COMPOSITOR_NAME = _compositor_pid()
-
-
-def compositor_alive():
-    if COMPOSITOR_PID is None:
-        return True  # chạy tay ngoài phiên đồ hoạ -> không ràng buộc
+            proc = Path(f"/proc/{pid}")
+            if (proc / "comm").read_text().strip() == "Hyprland":
+                return pid
+            status = (proc / "status").read_text()
+            pid = int(next(line.split()[1] for line in status.splitlines() if line.startswith("PPid:")))
+        except (OSError, StopIteration, ValueError):
+            break
     try:
-        with open(f"/proc/{COMPOSITOR_PID}/comm") as f:
-            return f.read().strip().startswith(COMPOSITOR_NAME)
+        return int((runtime / "hypr" / signature / "hyprland.lock").read_text().splitlines()[0])
+    except (OSError, IndexError, ValueError):
+        return None
+
+
+def compositor_alive(pid):
+    try:
+        return Path(f"/proc/{pid}/comm").read_text().strip() == "Hyprland"
     except OSError:
         return False
 
 
-def ensure_single_instance():
-    if os.path.exists(PID_FILE):
+def stop(_signal, _frame):
+    raise SystemExit(0)
+
+
+def audio_updates(pid):
+    """Yield after audio events, with a heartbeat for missed events."""
+    while compositor_alive(pid):
         try:
-            with open(PID_FILE) as f:
-                old_pid = int(f.read().strip())
-            os.kill(old_pid, signal.SIGTERM)
-            time.sleep(0.1)
-        except (ValueError, ProcessLookupError, FileNotFoundError):
-            pass
-    with open(PID_FILE, "w") as f:
-        f.write(str(os.getpid()))
+            process = subprocess.Popen(
+                ["pactl", "subscribe"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                env={**os.environ, "LC_ALL": "C"},
+            )
+        except OSError:
+            yield
+            time.sleep(POLL_INTERVAL)
+            continue
+
+        try:
+            with selectors.DefaultSelector() as selector:
+                selector.register(process.stdout, selectors.EVENT_READ)
+                yield
+                pending = b""
+                deadline = time.monotonic() + HEARTBEAT
+                settle_until = None
+                while compositor_alive(pid):
+                    now = time.monotonic()
+                    next_update = min(deadline, settle_until) if settle_until is not None else deadline
+                    if now >= next_update:
+                        yield
+                        deadline = time.monotonic() + HEARTBEAT
+                        settle_until = None
+                        continue
+                    if not selector.select(min(POLL_INTERVAL, next_update - now)):
+                        continue
+                    data = os.read(process.stdout.fileno(), 8192)
+                    if not data:
+                        break
+                    *lines, pending = (pending + data).split(b"\n")
+                    if settle_until is None and any(
+                        kind in line for line in lines for kind in (b" on card #", b" on sink #")
+                    ):
+                        settle_until = time.monotonic() + 0.15
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=0.5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+            process.wait()
+            process.stdout.close()
+        if compositor_alive(pid):
+            time.sleep(POLL_INTERVAL)
+
 
 CARD_NAME = "alsa_card.pci-0000_07_00.6"
 PROFILE_HP = "HiFi (Headphones, Mic1, Mic2)"
 PROFILE_SPK = "HiFi (Mic1, Mic2, Speaker)"
 POLL_INTERVAL = 2
+HEARTBEAT = 20
 
 
 def notify(title, body, icon):
-    subprocess.run(["notify-send", title, body, "-i", icon])
+    run_command("notify-send", title, body, "-i", icon)
 
 
 def wpctl(*args):
-    subprocess.run(["wpctl", *args], capture_output=True)
+    run_command("wpctl", *args)
+
+
+def run_command(*args):
+    try:
+        subprocess.run(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=2)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
 
 
 def apply_fallback(card_id, spk_index, hp_index, hp_plugged, bt_sinks):
@@ -120,7 +132,7 @@ def apply_fallback(card_id, spk_index, hp_index, hp_plugged, bt_sinks):
 
 
 def get_state():
-    dump = json.loads(subprocess.run(["pw-dump"], capture_output=True, text=True).stdout)
+    dump = json.loads(subprocess.check_output(["pw-dump"], text=True, timeout=2))
 
     card_id = None
     hp_available = "no"
@@ -159,17 +171,14 @@ def get_state():
     }
 
 
-def main():
+def route_audio(updates):
     prev_hp_plugged = None
     prev_bt_names = None
 
-    while True:
-        if not compositor_alive():
-            break
+    for _ in updates:
         try:
             state = get_state()
-        except Exception:
-            time.sleep(POLL_INTERVAL)
+        except (OSError, ValueError, subprocess.SubprocessError):
             continue
 
         card_id = state["card_id"]
@@ -180,7 +189,6 @@ def main():
             # Lần đầu chạy: chỉ ghi nhận trạng thái, không tự chuyển gì cả
             prev_hp_plugged = hp_plugged
             prev_bt_names = bt_names
-            time.sleep(POLL_INTERVAL)
             continue
 
         # Tai nghe dây vừa CẮM VÀO
@@ -206,9 +214,26 @@ def main():
 
         prev_hp_plugged = hp_plugged
         prev_bt_names = bt_names
-        time.sleep(POLL_INTERVAL)
+
+
+def main():
+    signature = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")
+    if not signature:
+        return
+    runtime = Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}"))
+    pid = compositor_pid(runtime, signature)
+    if pid is None:
+        return
+
+    signal.signal(signal.SIGTERM, stop)
+    with (runtime / f"hypr-audio-{signature}.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return
+        with contextlib.closing(audio_updates(pid)) as updates:
+            route_audio(updates)
 
 
 if __name__ == "__main__":
-    ensure_single_instance()
     main()
