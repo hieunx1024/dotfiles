@@ -25,6 +25,7 @@
       "bluetooth",
       "pulseaudio",
       "custom/backlight",
+      "custom/power-profile",
       "battery",
       "tray"
     ]
@@ -165,6 +166,17 @@
     "on-click-right": "~/.config/hypr/scripts/night-mode.sh --menu",
     "on-scroll-up": "brightnessctl set +5% && pkill -RTMIN+1 waybar",
     "on-scroll-down": "brightnessctl set 5%- -n && pkill -RTMIN+1 waybar",
+    "tooltip": true
+  },
+  "custom/power-profile": {
+    "exec": "~/.config/hypr/scripts/power-profile.sh --status",
+    "interval": 10,
+    "signal": 2,
+    "return-type": "json",
+    "on-click": "~/.config/hypr/scripts/power-profile.sh --next",
+    "on-click-right": "~/.config/hypr/scripts/power-profile.sh --menu",
+    "on-scroll-up": "~/.config/hypr/scripts/power-profile.sh --prev",
+    "on-scroll-down": "~/.config/hypr/scripts/power-profile.sh --next",
     "tooltip": true
   },
   "battery": {

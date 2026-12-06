@@ -29,8 +29,8 @@ After setup finishes, log out and select the Hyprland session.
 
 Hyprland isolates all app configurations under its own directory:
 
-- `~/.config/hypr/hyprland.conf`: Main compositor configuration, rules, keybindings.
-- `~/.config/hypr/waybar/`: Dedicated Waybar configs (Graphite, Minimal, Full).
+- `~/.config/hypr/hyprland.conf`: Entry point for the ordered compositor files in `conf.d/`.
+- `~/.config/hypr/waybar/`: Active config and stylesheet at the root, with Full and Minimal templates in `layouts/`.
 - `~/.config/hypr/apps/`: Dedicated configs for `kitty`, `fuzzel`, `swaync`, `wlogout`, `waypaper`.
 - `~/.config/hypr/scripts/`: Helper daemons and utilities (audio switcher, scratchpad rescue daemon, discrete tab-grouping, night mode, power profiles).
 - Common tools: `~/.config/nvim/`, `~/.config/tmux/`, `~/.config/fcitx5/`, `~/.config/nwg-look/`.
