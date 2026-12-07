@@ -1,1 +1,272 @@
-themes/monochrome/style.css
+/* =============================================================================
+ * WAYBAR MONOCHROME BLACK & WHITE STYLESHEET
+ * Clean, flat, minimalist design with natural spacing.
+ * ============================================================================= */
+
+@define-color bg0         #000000; /* Pure black background */
+@define-color bg1         #141414;
+@define-color bg2         #242424;
+@define-color fg          #ffffff; /* Pure white text */
+@define-color red         #ff5555;
+@define-color green       #50fa7b;
+@define-color yellow      #f1fa8c;
+@define-color blue        #ffffff;
+@define-color purple      #bd93f9;
+@define-color aqua        #8be9fd;
+@define-color orange      #ffb86c;
+@define-color gray        #808080;
+@define-color darkgray    #383838;
+
+* {
+    font-family: "JetBrainsMono Nerd Font Propo", "JetBrainsMono Nerd Font", sans-serif;
+    font-size: 15px;
+    border: none;
+    border-radius: 0;
+}
+
+window#waybar {
+    background-color: @bg0;
+    color: @fg;
+    transition-property: background-color;
+    transition-duration: 0.5s;
+}
+
+window#waybar.hidden {
+    opacity: 0.2;
+}
+
+button {
+    box-shadow: inset 0 -2px transparent;
+    border: none;
+    border-radius: 0;
+    transition: all 0.2s ease-in-out;
+}
+
+button:hover {
+    background: transparent;
+}
+
+/* ================= WORKSPACES ================= */
+
+#workspaces button {
+    padding: 0 10px;
+    background-color: transparent;
+    color: @gray; /* Muted gray for inactive workspaces */
+}
+
+#workspaces button:hover {
+    color: @fg;
+    box-shadow: inset 0 -2px @gray;
+}
+
+#workspaces button.focused, 
+#workspaces button.active {
+    color: @blue;
+    box-shadow: inset 0 -2px @blue; /* Active workspace underline */
+    font-weight: bold;
+}
+
+#workspaces button.urgent {
+    color: @red;
+    box-shadow: inset 0 -2px @red;
+}
+
+/* ================= MODULE COMMON STYLE ================= */
+
+#clock,
+#battery,
+#cpu,
+#memory,
+#temperature,
+#custom-backlight,
+#custom-network,
+#bluetooth,
+#pulseaudio,
+#idle_inhibitor,
+#custom-power-profile {
+    padding: 0 12px;
+    color: @fg; /* Standard monochrome text */
+}
+
+/* ================= INDIVIDUAL MODULES ================= */
+
+#clock {
+    color: @fg;
+    font-weight: bold;
+}
+
+#pulseaudio.muted {
+    color: @gray;
+}
+
+#pulseaudio.bluetooth {
+    color: @blue;
+}
+
+#pulseaudio:hover,
+#custom-backlight:hover,
+#custom-network:hover,
+#bluetooth:hover,
+#cpu:hover,
+#memory:hover,
+#idle_inhibitor:hover {
+    color: @fg; /* Clean white highlight on hover */
+}
+
+#custom-network.disconnected {
+    color: @red;
+}
+
+#bluetooth.off, 
+#bluetooth.disabled {
+    color: @gray;
+}
+
+/* ================= POWER PROFILES ================= */
+
+#custom-power-profile {
+    padding: 0 10px;
+}
+
+#custom-power-profile:hover {
+    color: @fg;
+}
+
+#custom-power-profile.performance {
+    color: @red;
+}
+
+#custom-power-profile.balanced {
+    color: @fg;
+}
+
+#custom-power-profile.power-saver {
+    color: @gray;
+}
+
+/* ================= BATTERY STATES ================= */
+
+#battery.charging, 
+#battery.plugged {
+    color: @fg;
+}
+
+@keyframes blink {
+    to {
+        background-color: @red;
+        color: @bg0;
+    }
+}
+
+#battery.critical:not(.charging) {
+    background-color: transparent;
+    color: @red;
+    animation-name: blink;
+    animation-duration: 0.8s;
+    animation-timing-function: steps(12);
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+}
+
+/* ================= GROUPS & CAPSULES ================= */
+
+#idle_inhibitor,
+#hardware,
+#media,
+#connections,
+#energy,
+#traybar {
+    background-color: @bg1;
+    border: 1px solid @bg2;
+    border-radius: 8px;
+    padding: 0 4px;
+    margin: 2px 3px;
+}
+
+#idle_inhibitor {
+    padding: 0 10px;
+    color: @gray;
+}
+
+#idle_inhibitor.activated {
+    color: @fg;
+    font-weight: bold;
+}
+
+#idle_inhibitor:hover {
+    color: @fg;
+}
+
+#hardware #cpu,
+#hardware #memory,
+#hardware #temperature,
+#media #pulseaudio,
+#media #custom-backlight,
+#connections #custom-vpn,
+#connections #custom-network,
+#connections #bluetooth,
+#energy #custom-power-profile,
+#energy #battery,
+#traybar #tray {
+    padding: 0 8px;
+}
+
+/* ================= OTHER WIDGETS ================= */
+
+#tray {
+    padding: 0 4px;
+}
+
+#tray > .passive {
+    -gtk-icon-effect: dim;
+}
+
+#tray > .needs-attention {
+    -gtk-icon-effect: highlight;
+    background-color: @red;
+}
+
+#custom-vpn {
+    color: @fg;
+    font-weight: normal;
+}
+
+#connections #custom-vpn.disconnected,
+#connections #bluetooth:not(.connected) {
+    padding: 0;
+    margin: 0;
+}
+
+#custom-notification {
+    padding: 0 8px;
+    color: @gray;
+}
+
+#custom-notification.notification {
+    color: @fg;
+    font-weight: bold;
+}
+
+#custom-notification.dnd-notification,
+#custom-notification.dnd-none {
+    color: @gray;
+}
+
+#custom-notification:hover {
+    color: @fg;
+}
+
+/* ================= TOOLTIPS & CALENDAR ================= */
+
+tooltip {
+    background-color: @bg1;
+    border: 1px solid @bg2;
+    border-radius: 6px;
+    padding: 8px;
+}
+
+tooltip label {
+    color: @fg;
+    font-family: "JetBrainsMono Nerd Font Propo", monospace;
+    font-size: 13px;
+}

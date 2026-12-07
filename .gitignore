@@ -1,11 +1,9 @@
 # Runtime files, không phải config thật - tự sinh lại lúc chạy
-.config/fcitx/dbus/
 .config/fcitx5/*.pid
-.config/sway/current_power_mode
+.config/sway/conf.d/31-outputs.local.conf
 .config/waybar/backup_*
 .config/gtk-3.0/bookmarks
 .bashrc_local
-.config/sway/nightlight_temp
 __pycache__/
 .agents/
 AGENTS.md

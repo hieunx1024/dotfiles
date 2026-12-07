@@ -20,15 +20,21 @@ export CLUTTER_BACKEND="wayland"
 export MOZ_ENABLE_WAYLAND=1
 export _JAVA_AWT_WM_NONREPARENTING=1
 
-# --- Mesa & Vulkan RADV cho AMD GPU (Cezanne iGPU + Navi 14 dGPU) ---
-export AMD_VULKAN_ICD=RADV
-export RADV_PERFTEST=aco
+# --- Mesa & Vulkan RADV (chỉ export khi máy dùng GPU AMD) ---
+for drv in /sys/class/drm/card[0-9]*/device/driver; do
+    if [ "$(basename "$(readlink -f "$drv" 2>/dev/null)" 2>/dev/null)" = "amdgpu" ]; then
+        export AMD_VULKAN_ICD=RADV
+        export RADV_PERFTEST=aco
+        break
+    fi
+done
 export NO_AT_BRIDGE=1
 export LIBSEAT_BACKEND=logind
 
 # --- Con trỏ chuột Banana cho Wayland và Xwayland ---
 export XCURSOR_THEME=Banana
 export XCURSOR_SIZE=24
+export PATH="$HOME/.local/bin:$PATH"
 
 # --- Chọn GPU chính cho wlroots ---
 # Mặc định wlroots dùng GPU boot_vga (iGPU) làm GPU chính để ghép hình. Màn ngoài HDMI

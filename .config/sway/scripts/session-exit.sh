@@ -50,6 +50,8 @@ cleanup() {
     fi
     others=$(other_sessions)
     if [ -z "$others" ]; then
+        run dbus-update-activation-environment XMODIFIERS= _JAVA_AWT_WM_NONREPARENTING= MOZ_ENABLE_WAYLAND= ELECTRON_OZONE_PLATFORM_HINT= QT_QPA_PLATFORM= QT_QPA_PLATFORMTHEME= NO_AT_BRIDGE=
+        run systemctl --user unset-environment XMODIFIERS _JAVA_AWT_WM_NONREPARENTING MOZ_ENABLE_WAYLAND ELECTRON_OZONE_PLATFORM_HINT QT_QPA_PLATFORM QT_QPA_PLATFORMTHEME NO_AT_BRIDGE
         if [ -x "$HOME/.config/session-theme/session-theme.sh" ]; then
             run "$HOME/.config/session-theme/session-theme.sh" gnome
         fi

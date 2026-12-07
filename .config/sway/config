@@ -8,7 +8,4 @@ include conf.d/50-session.conf
 include conf.d/60-windows.conf
 include conf.d/70-bindings.conf
 
-include conf.d/99-gui-overrides.conf
-include conf.d/99-gui-bindings.conf
-
 include /etc/sway/config.d/*

@@ -22,12 +22,6 @@ PRIMARY_HEIGHT=$(swaymsg -t get_outputs | jq -r --arg prim "$PRIMARY" '.[] | sel
 SECONDARY_WIDTH=$(swaymsg -t get_outputs | jq -r --arg sec "$SECONDARY" '.[] | select(.name == $sec) | .current_mode.width // .modes[0].width')
 SECONDARY_HEIGHT=$(swaymsg -t get_outputs | jq -r --arg sec "$SECONDARY" '.[] | select(.name == $sec) | .current_mode.height // .modes[0].height')
 
-# Dự phòng nếu không lấy được độ phân giải hoặc bị lỗi EDID (tụt về 640x480)
-if [ "$SECONDARY" = "HDMI-A-1" ] && { [ -z "$SECONDARY_WIDTH" ] || [ "$SECONDARY_WIDTH" -lt 1920 ]; }; then
-    SECONDARY_WIDTH=1920
-    SECONDARY_HEIGHT=1080
-    swaymsg output HDMI-A-1 mode --custom 1920x1080@100Hz 2>/dev/null
-fi
 PRIMARY_WIDTH=${PRIMARY_WIDTH:-1920}
 PRIMARY_HEIGHT=${PRIMARY_HEIGHT:-1080}
 SECONDARY_WIDTH=${SECONDARY_WIDTH:-1920}
@@ -35,7 +29,7 @@ SECONDARY_HEIGHT=${SECONDARY_HEIGHT:-1080}
 
 OPTIONS="󰌢  Laptop Only\n󰍹  External Only\n󰍺  Extend Right\n󰍺  Extend Left\n󰍺  Extend Above\n󰍻  Mirror"
 
-CHOICE=$(echo -e "$OPTIONS" | fuzzel -d -w 24 -l 6 -p "󰍹 Display ❯ ")
+CHOICE=$(echo -e "$OPTIONS" | tiarun -d -p "󰍹 Display ❯ ")
 
 # Hàm dọn dẹp các tiến trình wl-mirror cũ
 cleanup_mirror() {

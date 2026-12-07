@@ -1,17 +1,8 @@
-# ==============================================================================
-# ALACRITTY CONFIGURATION
-# Ported from Kitty configuration
-# ==============================================================================
-
-[general]
-import = [
-    "~/.config/alacritty/current-theme.toml"
-]
-
 [window]
 padding = { x = 10, y = 0 }
 dynamic_padding = false
 decorations = "None"
+opacity = 0.9
 
 [font]
 size = 12.0
@@ -42,3 +33,36 @@ hide_when_typing = true
 key = "Return"
 mods = "Shift"
 chars = "\u001B\r"
+
+# Monochrome palette
+[colors.primary]
+background = "#000000"
+foreground = "#ffffff"
+
+[colors.cursor]
+cursor = "#ffffff"
+text = "#000000"
+
+[colors.selection]
+background = "#383838"
+text = "#ffffff"
+
+[colors.normal]
+black   = "#141414"
+red     = "#ff5555"
+green   = "#50fa7b"
+yellow  = "#f1fa8c"
+blue    = "#ffffff"
+magenta = "#bd93f9"
+cyan    = "#8be9fd"
+white   = "#e0e0e0"
+
+[colors.bright]
+black   = "#666666"
+red     = "#ff6e6e"
+green   = "#69ff94"
+yellow  = "#ffffa5"
+blue    = "#d8d8d8"
+magenta = "#d6acff"
+cyan    = "#a4ffff"
+white   = "#ffffff"

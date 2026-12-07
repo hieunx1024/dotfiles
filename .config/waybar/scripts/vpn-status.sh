@@ -30,7 +30,7 @@ if [ -n "$vpn_name" ]; then
         ip4=$(ip -4 addr show "$vpn_dev" 2>/dev/null | grep -oP '(?<=inet\s)\d+(\.\d+){3}' | head -n1)
     fi
     [ -z "$ip4" ] && ip4="Connected"
-    printf '{"text": "󰒃", "tooltip": "󰒃 VPN: %s\\n󰩟 IP: %s", "class": "connected"}\n' "$vpn_name" "$ip4"
+    printf '{"text": "VPN", "tooltip": "VPN: %s\\n󰩟 IP: %s", "class": "connected"}\n' "$vpn_name" "$ip4"
 else
     printf '{"text": "", "class": "disconnected"}\n'
 fi

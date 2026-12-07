@@ -202,6 +202,6 @@ export GSK_RENDERER=gl
 
 
 # Added by Antigravity CLI installer
-export PATH="/home/hieunx/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 export ANDROID_HOME="$HOME/Android/Sdk"
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"

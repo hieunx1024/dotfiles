@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply GNOME GTK styling, restoring other sessions' original values on exit."""
+"""Clear WM GTK overrides in GNOME so GNOME defaults apply, restoring them on exit."""
 import json
 import os
 from pathlib import Path
@@ -10,7 +10,7 @@ session = sys.argv[1]
 config = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config')
 state = Path(os.environ.get('XDG_STATE_HOME') or Path.home() / '.local/state') / 'session-theme'
 backup = state / 'gtk-before-gnome.json'
-keys = {'gtk-theme-name': 'Adwaita-dark', 'gtk-application-prefer-dark-theme': '1'}
+keys = {'gtk-theme-name': None, 'gtk-application-prefer-dark-theme': None}
 
 def read_values(text):
     return {key: (m.group(1) if (m := re.search(r'^' + re.escape(key) + r'\s*=(.*)$', text, re.M)) else None) for key in keys}

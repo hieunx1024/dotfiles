@@ -3,8 +3,8 @@
 
 SESSION="$1"
 case "$SESSION" in
-    sway|hyprland|kde|gnome) ;;
-    *) echo "Dùng: $0 <sway|hyprland|kde|gnome>" >&2; exit 1 ;;
+    sway|hyprland|gnome) ;;
+    *) echo "Dùng: $0 <sway|hyprland|gnome>" >&2; exit 1 ;;
 esac
 
 DIR="$(dirname "$(readlink -f "$0")")"
@@ -50,24 +50,19 @@ if [ -f "$STATE/$SESSION.conf" ]; then
 else
     load_snapshot "$DIR/defaults/$SESSION.conf"
 fi
-# Apply the active desktop's typography after restoring its saved appearance.
+# Apply the active WM's typography after restoring its saved appearance.
 case "$SESSION:${XDG_CURRENT_DESKTOP,,}" in
     sway:sway*|hyprland:hyprland*)
         [ -r "${2:-}" ] && load_snapshot "$2"
         ;;
-    gnome:*gnome*)
-        load_snapshot "$DIR/gnome-fonts.conf"
-        ;;
 esac
 echo "$SESSION" > "$STATE/last"
 
-# Restore GTK overrides when leaving GNOME.
+# Clear WM GTK overrides in GNOME and restore them when leaving GNOME.
 python3 "$DIR/gtk-session-style.py" "$SESSION"
 
-# Scope Qt integration to the actual GNOME session's activated applications.
-if [ "$SESSION" = gnome ] && [[ "${XDG_CURRENT_DESKTOP,,}" == *gnome* ]]; then
-    dbus-update-activation-environment --systemd QT_QPA_PLATFORMTHEME=gtk3 2>/dev/null
-elif [ "$SESSION" = sway ] || [ "$SESSION" = hyprland ]; then
+# Clear WM Qt theme override when leaving Sway/Hyprland.
+if [ "$SESSION" = sway ] || [ "$SESSION" = hyprland ]; then
     dbus-update-activation-environment QT_QPA_PLATFORMTHEME= 2>/dev/null
     systemctl --user unset-environment QT_QPA_PLATFORMTHEME 2>/dev/null
 fi
@@ -88,7 +83,6 @@ if [ -z "$cursor" ] || [ "$cursor" = "default" ]; then
     case "$SESSION" in
         gnome) cursor="Adwaita" ;;
         sway|hyprland) cursor="Banana" ;;
-        kde) cursor="breeze_cursors" ;;
         *) cursor="Adwaita" ;;
     esac
     gsettings set org.gnome.desktop.interface cursor-theme "$cursor" 2>/dev/null || true

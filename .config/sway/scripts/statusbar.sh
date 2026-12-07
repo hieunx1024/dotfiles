@@ -2,7 +2,7 @@
 # Chạy waybar (config mặc định ~/.config/waybar), tự bật lại nếu crash.
 # waybar 0.15 segfault trong module mpris (Glib::Dispatcher khi libplayerctl báo player mới)
 # -> mất thanh bar giữa giờ làm. Chỉ restart khi chết vì SIGSEGV(139)/SIGABRT(134);
-# pkill waybar (reload sway, đổi theme) thì vòng lặp dừng hẳn, không sinh bản trùng.
+# pkill waybar (reload sway) thì vòng lặp dừng hẳn, không sinh bản trùng.
 # Tên file cố ý không chứa "waybar": các lệnh `pkill waybar`/`pkill -USR1 waybar` khớp
 # theo tên tiến trình, nếu không sẽ bắn nhầm vào chính script này.
 pkill -x waybar 2>/dev/null

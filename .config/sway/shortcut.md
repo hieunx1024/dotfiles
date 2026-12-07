@@ -4,23 +4,19 @@
 - `Super+Return` — mở terminal (alacritty)
 - `Super+Q` — đóng cửa sổ
 - `Super+Shift+Q` — ép đóng cửa sổ bị treo (force kill -9)
-- `Super+D` — View Launcher
-- `Ctrl+Alt+Space` — Fuzzel
+- `Super+D` — Tiarun (app launcher)
 - `Super+B` — mở Firefox
 - `Super+E` — mở Nautilus (file manager)
-- `Super+V` — mở lịch sử Clipboard (cliphist + fuzzel)
+- `Super+V` — mở lịch sử Clipboard (`tiarun @c`)
 - `Super+I` — mở cheatsheet này (nvim -R)
 
 ## Reload / Hệ thống
 - `Super+Shift+C` — reload sway
-- `Super+Shift+T` — đổi theme waybar
-- `Super+Shift+U` — toggle theme sáng/tối (GTK/portal)
-- `Super+Shift+E` — power menu (wlogout)
+- `Super+Shift+E` — menu hệ thống (`tiarun @sys`)
 - `Super+Shift+P` — chọn chế độ hiển thị màn hình
 - `Super+Ctrl+L` — khóa màn hình
 - `Super+Alt+S` — khóa màn hình rồi suspend
-- `Super+Ctrl+B` — reload waybar
-- `Super+Shift+B` — bật/tắt chế độ minimal của waybar (giống swaybar mặc định)
+- `Super+Ctrl+B` — ẩn/hiện waybar
 - Gập máy khi cắm màn ngoài: Chế độ Clamshell (tắt màn laptop, dồn workspace sang màn ngoài; mở máy tự phục hồi)
 
 ## Focus & di chuyển cửa sổ
@@ -50,7 +46,7 @@
 - `Super+Ctrl+V` — toggle Viber (scratchpad)
 
 ## Cửa sổ & Overview
-- `Super+Tab` — window switcher (nhóm theo workspace, có icon)
+- `Super+Tab` — chuyển cửa sổ (`tiarun @w`)
 - `Super+N` — toggle notification center (swaync)
 
 ## Screenshot
@@ -58,11 +54,9 @@
 - `Super+Shift+S` — kéo chọn vùng màn hình, copy ngay vào clipboard (nhanh)
 - `Print` — chụp toàn màn hình, mở bằng Swappy
 
-## Âm thanh / Độ sáng / Night mode
+## Âm thanh / Độ sáng
 - Phím vật lý Volume Up/Down/Mute, Mic Mute — chuẩn
 - Phím vật lý Brightness Up/Down — chuẩn
-- `Super+Shift+N` — toggle night mode (bật/tắt lọc ánh sáng xanh wlsunset)
-- `Super+Ctrl+N` — menu chọn nhiệt độ màu Night Light (fuzzel)
 - `Super+F9` / phím Fn touchpad — bật/tắt touchpad
 - `Super+Shift+A` — toggle audio output/input
 
@@ -80,11 +74,3 @@
 - `Space + e` — xem popup chi tiết lỗi LSP · `Space + ce` — copy thông báo lỗi
 - `J` / `K` (Visual mode) — kéo trượt khối code lên / xuống
 - `Space + p` (Visual mode) — dán đè mà không bị mất dữ liệu trong clipboard
-
-## Máy ảo Windows 11 (KVM/virsh)
-- `virsh start win11 && virt-manager --show-domain-console win11 &` — Bật & mở thẳng màn hình Win 11
-- `virsh shutdown win11` — Tắt máy ảo an toàn
-- `sudo virsh destroy win11` — Ép tắt máy ảo ngay (khi bị đơ/treo)
-- `virsh managedsave win11` — Ngủ đông máy ảo (tiết kiệm 100% pin & giải phóng RAM)
-- `virsh suspend win11` / `virsh resume win11` — Tạm dừng / Tiếp tục máy ảo
-- `sudo systemctl restart libvirtd` — Sửa lỗi kẹt kết nối QEMU/KVM

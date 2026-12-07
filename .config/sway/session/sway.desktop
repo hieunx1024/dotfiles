@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Sway
+Comment=An i3-compatible Wayland compositor (fcitx5, dGPU-aware)
+Exec=@HOME@/.config/sway/scripts/sway-session.sh
+Type=Application
+DesktopNames=sway;wlroots

@@ -91,6 +91,7 @@ update_idle() {
             timeout 1210 'swaymsg "output * dpms off"' \
             resume 'swaymsg "output * dpms on"' \
             before-sleep "$LOCK_SCRIPT" \
+            lock "$LOCK_SCRIPT" \
             after-resume "$HOME/.config/sway/scripts/power-profile.sh --restore" &
         CURRENT_PID=$!
     else
@@ -100,6 +101,7 @@ update_idle() {
             timeout 610 'swaymsg "output * dpms off"' \
             resume 'swaymsg "output * dpms on"' \
             before-sleep "$LOCK_SCRIPT" \
+            lock "$LOCK_SCRIPT" \
             after-resume "$HOME/.config/sway/scripts/power-profile.sh --restore" &
         CURRENT_PID=$!
     fi
