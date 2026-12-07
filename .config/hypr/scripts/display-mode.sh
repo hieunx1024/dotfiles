@@ -1,6 +1,6 @@
 #!/bin/bash
 # Super+Shift+P: chọn chế độ hiển thị laptop + màn ngoài (bản Hyprland của sway/scripts/display-mode.sh).
-# Chạy không tham số -> menu fuzzel; hoặc truyền thẳng chế độ:
+# Chạy không tham số -> menu tiarun -d; hoặc truyền thẳng chế độ:
 #   laptop | external | right | left | above | mirror
 # Đổi bằng `hyprctl keyword monitor` nên chỉ có hiệu lực tới lần reload/đăng nhập sau
 # (các dòng monitor= trong hyprland.conf được áp lại) - giống `reload` bên sway.
@@ -49,7 +49,7 @@ if [ -z "$CHOICE" ]; then
 󰍺  Mở rộng sang trái       (Màn ngoài ← | → Laptop)
 󰍺  Mở rộng lên trên        (Màn ngoài ↑ / ↓ Laptop)
 󰍻  Phản chiếu màn hình     (Nhân bản Mirror)"
-    CHOICE=$(fuzzel -d -w 52 -l 6 -p "󰍹 Display Mode ❯ " <<<"$OPTIONS") || exit 0
+    CHOICE=$(tiarun -d -p "󰍹 Display Mode ❯ " <<<"$OPTIONS") || exit 0
 fi
 
 # Bật màn cần dùng trước rồi mới tắt màn kia (một batch) để không có lúc không màn nào sáng;

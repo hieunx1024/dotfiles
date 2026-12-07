@@ -43,8 +43,8 @@ cleanup() {
     [ -n "$SLEEP_PID" ] && kill "$SLEEP_PID" 2>/dev/null   # sleep chờ của chính script
     others=$(other_sessions)
     if [ -z "$others" ]; then
-        run dbus-update-activation-environment HYPRLAND_INSTANCE_SIGNATURE= HYPRLAND_CMD= XMODIFIERS=
-        run systemctl --user unset-environment HYPRLAND_INSTANCE_SIGNATURE HYPRLAND_CMD XMODIFIERS
+        run dbus-update-activation-environment HYPRLAND_INSTANCE_SIGNATURE= HYPRLAND_CMD= XMODIFIERS= GTK_IM_MODULE= _JAVA_AWT_WM_NONREPARENTING= MOZ_ENABLE_WAYLAND= ELECTRON_OZONE_PLATFORM_HINT= QT_QPA_PLATFORM= QT_QPA_PLATFORMTHEME=
+        run systemctl --user unset-environment HYPRLAND_INSTANCE_SIGNATURE HYPRLAND_CMD XMODIFIERS GTK_IM_MODULE _JAVA_AWT_WM_NONREPARENTING MOZ_ENABLE_WAYLAND ELECTRON_OZONE_PLATFORM_HINT QT_QPA_PLATFORM QT_QPA_PLATFORMTHEME
         if [ -x "$HOME/.config/session-theme/session-theme.sh" ]; then
             run "$HOME/.config/session-theme/session-theme.sh" gnome
         fi

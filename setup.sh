@@ -26,11 +26,10 @@ if [[ "$DISTRO_LIKE" == *"debian"* ]] || [[ "$DISTRO_LIKE" == *"ubuntu"* ]]; the
     sudo apt update
     sudo apt install -y \
         build-essential git \
-        hyprland hypridle hyprlock waybar sway-notification-center kitty nautilus nwg-look \
-        fuzzel wlogout \
+        hyprland hypridle hyprlock waybar sway-notification-center alacritty nautilus \
         fcitx5 fcitx5-config-qt fcitx5-bamboo fcitx5-frontend-gtk3 fcitx5-frontend-gtk4 fcitx5-frontend-qt5 fcitx5-frontend-qt6 \
-        grim slurp swappy wl-clipboard cliphist \
-        brightnessctl playerctl wlsunset \
+        grim slurp swappy wl-clipboard \
+        brightnessctl playerctl power-profiles-daemon \
         tmux htop \
         pavucontrol blueman wireplumber \
         jq rsync fastfetch python3 python3-pip python3-venv \
@@ -40,11 +39,10 @@ if [[ "$DISTRO_LIKE" == *"debian"* ]] || [[ "$DISTRO_LIKE" == *"ubuntu"* ]]; the
 elif [[ "$DISTRO_LIKE" == *"fedora"* ]] || [[ "$DISTRO_ID" == "fedora" ]]; then
     sudo dnf install -y \
         gcc-c++ git hyprland-devel \
-        hyprland hypridle hyprlock waybar kitty nautilus nwg-look \
-        fuzzel wlogout \
+        hyprland hypridle hyprlock waybar alacritty nautilus \
         fcitx5 fcitx5-configtool fcitx5-bamboo fcitx5-gtk fcitx5-qt \
-        grim slurp swappy wl-clipboard cliphist \
-        brightnessctl playerctl wlsunset \
+        grim slurp swappy wl-clipboard \
+        brightnessctl playerctl power-profiles-daemon \
         tmux htop \
         pavucontrol blueman wireplumber \
         jq rsync fastfetch python3 python3-pip python3-virtualenv \
@@ -59,11 +57,10 @@ elif [[ "$DISTRO_LIKE" == *"fedora"* ]] || [[ "$DISTRO_ID" == "fedora" ]]; then
 elif [[ "$DISTRO_LIKE" == *"arch"* ]] || [[ "$DISTRO_ID" == "arch" ]]; then
     sudo pacman -S --needed --noconfirm \
         base-devel git \
-        hyprland hypridle hyprlock waybar swaync kitty nautilus nwg-look \
-        fuzzel wlogout \
+        hyprland hypridle hyprlock waybar swaync alacritty nautilus \
         fcitx5 fcitx5-configtool fcitx5-bamboo fcitx5-gtk fcitx5-qt \
-        grim slurp swappy wl-clipboard cliphist \
-        brightnessctl playerctl wlsunset \
+        grim slurp swappy wl-clipboard \
+        brightnessctl playerctl power-profiles-daemon \
         tmux htop \
         pavucontrol blueman wireplumber \
         jq rsync fastfetch python python-pip \
@@ -74,17 +71,36 @@ else
     echo -e "${YELLOW}Cảnh báo: Chưa có danh sách gói tự động cho distro: $DISTRO_ID. Bỏ qua bước cài gói.${NC}"
 fi
 
-# 2. Cài app qua pipx (không có trong repo chính thức hoặc cần bản mới nhất)
-echo -e "${YELLOW}[2/8]${NC} Cài waypaper qua pipx..."
+# 2. Cài app ngoài repo distro (waypaper qua pipx, tiarun từ GitHub Releases)
+echo -e "${YELLOW}[2/8]${NC} Cài waypaper & tiarun..."
 pipx ensurepath
 pipx install waypaper || pipx upgrade waypaper
 
-# Đưa .desktop + icon của waypaper ra thư mục chuẩn để app launcher (fuzzel) thấy được
+# Đưa .desktop + icon của waypaper ra thư mục chuẩn để app launcher (tiarun) thấy được
 WAYPAPER_VENV="$HOME/.local/share/pipx/venvs/waypaper"
 if [ -d "$WAYPAPER_VENV" ]; then
     mkdir -p "$HOME/.local/share/applications" "$HOME/.local/share/icons/hicolor/scalable/apps"
     cp -f "$WAYPAPER_VENV/share/applications/waypaper.desktop" "$HOME/.local/share/applications/" 2>/dev/null || true
     cp -f "$WAYPAPER_VENV/share/icons/hicolor/scalable/apps/waypaper.svg" "$HOME/.local/share/icons/hicolor/scalable/apps/" 2>/dev/null || true
+fi
+
+if ! command -v tiarun >/dev/null 2>&1 && [ ! -x "$HOME/.local/bin/tiarun" ]; then
+    if [ "$(uname -m)" = "x86_64" ]; then
+        TIARUN_TMP="$(mktemp -d)"
+        if curl -fL --retry 3 "https://github.com/hieunx1024/tiarun/releases/latest/download/tiarun-linux-x86_64.tar.gz" -o "$TIARUN_TMP/tiarun.tar.gz"; then
+            tar -xzf "$TIARUN_TMP/tiarun.tar.gz" -C "$TIARUN_TMP"
+            if [ -f "$TIARUN_TMP/install.sh" ]; then
+                bash "$TIARUN_TMP/install.sh" || echo -e "${YELLOW}Cảnh báo: Cài đặt TiaRun chưa hoàn tất.${NC}"
+            fi
+        else
+            echo -e "${YELLOW}Cảnh báo: Không tải được TiaRun từ GitHub Releases (https://github.com/hieunx1024/tiarun/releases/latest).${NC}"
+        fi
+        rm -rf "$TIARUN_TMP"
+    else
+        echo -e "${YELLOW}Cảnh báo: Release TiaRun dựng sẵn chỉ hỗ trợ x86_64 ($(uname -m) cần build từ https://github.com/hieunx1024/tiarun).${NC}"
+    fi
+else
+    echo "  -> TiaRun đã có sẵn ($(command -v tiarun || echo "$HOME/.local/bin/tiarun"))."
 fi
 
 # 3. Cài JetBrainsMono Nerd Font (để hiển thị icon Waybar, SwayNC, Terminal)
@@ -113,15 +129,13 @@ if [ ! -d "$HOME/.config/tmux/plugins/tpm" ]; then
     git clone https://github.com/tmux-plugins/tpm "$HOME/.config/tmux/plugins/tpm" 2>/dev/null || true
 fi
 
-echo -e "${YELLOW}${BOLD}Lưu ý:${NC} 'view-launcher' (https://github.com/hieunx1024/view-launcher) là project riêng — tự build/cài nếu cần."
-
 # 5. Symlink các thư mục .config vào repo
 echo -e "${YELLOW}[5/8]${NC} Tạo symlink .config..."
 # Thư mục thuộc sở hữu riêng của dotfiles hypr - symlink nguyên thư mục
-CONFIG_DIRS=(fcitx fcitx5 hypr browser-themes nwg-look nvim gtk-3.0 gtk-4.0 tmux)
-# Thư mục dùng chung với app khác (XDG autostart/environment.d) - chỉ symlink từng file bên trong,
-# tránh nuốt mất entry của app khác không thuộc dotfiles
-SHARED_DIRS=(autostart environment.d)
+CONFIG_DIRS=(fcitx5 hypr nvim gtk-3.0 gtk-4.0 tmux session-theme)
+# Thư mục dùng chung với app/WM khác (autostart, environment.d, portal, swaync drop-in) -
+# chỉ symlink từng file bên trong để cài song song Sway & Hyprland không đè lên nhau
+SHARED_DIRS=(autostart environment.d xdg-desktop-portal systemd/user/swaync.service.d)
 
 BACKUP_DIR="$HOME/.dotfiles-setup-backup-$(date +%Y%m%d%H%M%S)"
 mkdir -p "$HOME/.config"
@@ -178,7 +192,7 @@ done
 
 # 6. Symlink các dotfile ở top-level $HOME (trừ .gitconfig)
 echo -e "${YELLOW}[6/8]${NC} Tạo symlink dotfile top-level..."
-TOP_FILES=(.bashrc .zshrc .gtkrc-2.0 .Xresources)
+TOP_FILES=(.bashrc .zshrc .Xresources)
 for f in "${TOP_FILES[@]}"; do
     SRC="$DOTFILES_DIR/$f"
     DST="$HOME/$f"
@@ -208,6 +222,16 @@ for SRC in "$DOTFILES_DIR"/.local/share/dbus-1/services/*.service; do
     ln -s "$SRC" "$DST"
     echo "  -> Linked: ~/.local/share/dbus-1/services/$(basename "$SRC")"
 done
+
+# Wayland session entry (GDM)
+SESSION_SRC="$DOTFILES_DIR/.config/hypr/session/hyprland.desktop"
+SESSION_DST="/usr/local/share/wayland-sessions/hyprland.desktop"
+if [ -f "$SESSION_SRC" ] && command -v sudo >/dev/null 2>&1; then
+    echo "  -> Cài đặt $SESSION_DST..."
+    sudo mkdir -p /usr/local/share/wayland-sessions
+    sed "s|@HOME@|$HOME|g" "$SESSION_SRC" | sudo tee "$SESSION_DST" >/dev/null
+    sudo chmod 644 "$SESSION_DST"
+fi
 
 # 7. Cấu hình quyền phần cứng (chỉ cần thiết trên Ubuntu/Debian)
 if [[ "$DISTRO_LIKE" == *"debian"* ]] || [[ "$DISTRO_LIKE" == *"ubuntu"* ]]; then

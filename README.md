@@ -15,25 +15,24 @@ cd ~/.dotfiles-hypr
 `setup.sh` handles:
 - Package installation via `apt`, `dnf`, or `pacman`.
 - Downloading and caching JetBrainsMono Nerd Font.
-- Installing `waypaper` via pipx and tmux TPM.
-- Symlinking `~/.config/hypr`, `~/.config/browser-themes`, and common tools (`nvim`, `tmux`, `fcitx5`, `.bashrc`, `.zshrc`).
+- Installing `waypaper` via pipx, `tiarun` from GitHub Releases, and tmux TPM.
+- Symlinking `~/.config/hypr` and common tools (`nvim`, `tmux`, `fcitx5`, `.bashrc`, `.zshrc`).
 - Universal polkit authentication launcher via `launch-polkit.sh`.
 
 After setup finishes, log out and select the Hyprland session.
 
 ### Manual steps
 - `.gitconfig` is intentionally ignored to preserve local git credentials.
-- [`view-launcher`](https://github.com/hieunx1024/view-launcher) is a separate personal Rust project.
 
 ## Directory Structure
 
 Hyprland isolates all app configurations under its own directory:
 
 - `~/.config/hypr/hyprland.conf`: Entry point for the ordered compositor files in `conf.d/`.
-- `~/.config/hypr/waybar/`: Active config and stylesheet at the root, with Full and Minimal templates in `layouts/`.
-- `~/.config/hypr/apps/`: Dedicated configs for `kitty`, `fuzzel`, `swaync`, `wlogout`, `waypaper`.
-- `~/.config/hypr/scripts/`: Helper daemons and utilities (audio switcher, scratchpad rescue daemon, discrete tab-grouping, night mode, power profiles).
-- Common tools: `~/.config/nvim/`, `~/.config/tmux/`, `~/.config/fcitx5/`, `~/.config/nwg-look/`.
+- `~/.config/hypr/waybar/`: Config and stylesheet (`config.jsonc`, `style.css`).
+- `~/.config/hypr/apps/`: Dedicated configs for `alacritty`, `swaync`, `waypaper`.
+- `~/.config/hypr/scripts/`: Helper daemons and utilities (audio switcher, scratchpad rescue daemon, power profiles).
+- Common tools: `~/.config/nvim/`, `~/.config/tmux/`, `~/.config/fcitx5/`.
 
 ## Dotfiles Management
 

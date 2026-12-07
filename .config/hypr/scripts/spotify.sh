@@ -9,15 +9,6 @@ else
     mode="--show"
 fi
 
-if [ "${XDG_CURRENT_DESKTOP:-}" = "sway" ] || [ -n "${SWAYSOCK:-}" ]; then
-    if swaymsg -t get_tree 2>/dev/null | jq -e '.. | select(.app_id? == "spotify" or .window_properties?.class? == "Spotify")' >/dev/null; then
-        swaymsg '[class="(?i)spotify"] scratchpad show'
-        exit 0
-    fi
-    /usr/bin/spotify --enable-features=UseOzonePlatform --ozone-platform=wayland "$@" >/dev/null 2>&1 &
-    exit 0
-fi
-
 spotify_client_exists() {
     hyprctl clients -j 2>/dev/null \
         | jq -e 'any(.[]; (.class | ascii_downcase) == "spotify")' >/dev/null

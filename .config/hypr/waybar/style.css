@@ -1,97 +1,80 @@
-/* WAYBAR MINIMAL RICE - FLOATING ISLAND CAPSULES (HYPRLAND) */
+/* WAYBAR SHARED STYLESHEET */
 
-@import url("colors.css");
+@define-color bg0 #000000;
+@define-color bg1 #141414;
+@define-color bg2 #242424;
+@define-color fg #ffffff;
+@define-color red #ff5555;
+@define-color green #50fa7b;
+@define-color yellow #f1fa8c;
+@define-color blue #ffffff;
+@define-color purple #bd93f9;
+@define-color aqua #8be9fd;
+@define-color orange #ffb86c;
+@define-color gray #808080;
+@define-color darkgray #383838;
 
 * {
     font-family: "JetBrainsMono Nerd Font Propo", "JetBrainsMono Nerd Font", sans-serif;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: 15px;
     border: none;
     border-radius: 0;
-    min-height: 0;
-    box-shadow: none;
-    text-shadow: none;
 }
 
 window#waybar {
-    background-color: transparent;
-    background: transparent;
+    background-color: @bg0;
     color: @fg;
-    border: none;
-    box-shadow: none;
+    transition-property: background-color;
+    transition-duration: 0.5s;
 }
 
 window#waybar.hidden {
     opacity: 0.2;
 }
 
-/* 1. LEFT ISLAND: WORKSPACES & SUBMAP */
-#workspaces {
-    background-color: transparent;
-    background: transparent;
+button {
+    box-shadow: inset 0 -2px transparent;
     border: none;
-    padding: 0;
-    margin: 0;
+    border-radius: 0;
+    transition: all 0.2s ease-in-out;
 }
 
+button:hover {
+    background: transparent;
+}
+
+/* ================= WORKSPACES ================= */
+
 #workspaces button {
-    padding: 0;
-    margin: 0 2px;
-    min-width: 20px;
-    min-height: 20px;
-    border-radius: 50%;
-    font-size: 10.5px;
-    font-weight: 700;
-    background-color: rgba(28, 28, 28, 0.75);
-    border: 1px solid rgba(222, 220, 209, 0.15);
-    color: #9c9a92;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    padding: 0 10px;
+    background-color: transparent;
+    color: @gray;
 }
 
 #workspaces button:hover {
-    background-color: rgba(45, 45, 45, 0.95);
-    border-color: rgba(222, 220, 209, 0.3);
     color: @fg;
+    box-shadow: inset 0 -2px @gray;
 }
 
-#workspaces button.visible {
-    background-color: rgba(45, 45, 45, 0.85);
-    border: 1px solid rgba(222, 220, 209, 0.4);
-    color: @fg;
-    font-weight: 700;
-}
-
-#workspaces button.focused,
+#workspaces button.focused, 
 #workspaces button.active {
-    background-color: rgba(65, 65, 65, 0.95);
-    border: 1.5px solid rgba(250, 249, 245, 0.9);
-    color: #ffffff;
-    font-weight: 800;
+    color: @blue;
+    box-shadow: inset 0 -2px @blue;
+    font-weight: bold;
 }
 
 #workspaces button.urgent {
-    background-color: @red;
-    border-color: @red;
-    color: @bg0;
+    color: @red;
+    box-shadow: inset 0 -2px @red;
 }
 
-/* Hyprland Submap (Resize, v.v.) */
-#submap {
-    background-color: @orange;
-    color: @bg0;
-    font-weight: bold;
-    border-radius: 999px;
-    padding: 0 8px;
-    font-size: 10px;
-    margin-left: 4px;
-}
+/* ================= GROUP TABS ================= */
 
-/* Group Tabs Container & Discrete Buttons */
 #grouptabs {
     background: transparent;
     border: none;
     padding: 0;
-    margin-left: 26px;
+    margin: 2px 4px 2px 26px;
 }
 
 #custom-tab1,
@@ -100,14 +83,14 @@ window#waybar.hidden {
 #custom-tab4,
 #custom-tab5 {
     padding: 0 8px;
-    margin: 0 2px;
-    border-radius: 999px;
-    background-color: rgba(28, 28, 28, 0.75);
-    border: 1px solid rgba(222, 220, 209, 0.15);
-    color: #9c9a92;
-    font-size: 11px;
-    font-weight: 700;
-    transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    margin: 2px 1px;
+    color: @gray;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 #custom-tab1:hover,
@@ -115,9 +98,8 @@ window#waybar.hidden {
 #custom-tab3:hover,
 #custom-tab4:hover,
 #custom-tab5:hover {
-    background-color: rgba(45, 45, 45, 0.95);
-    border-color: rgba(222, 220, 209, 0.3);
     color: @fg;
+    background-color: rgba(222, 220, 209, 0.1);
 }
 
 #custom-tab1.active,
@@ -125,17 +107,15 @@ window#waybar.hidden {
 #custom-tab3.active,
 #custom-tab4.active,
 #custom-tab5.active {
-    background-color: rgba(65, 65, 65, 0.95);
-    border-color: rgba(250, 249, 245, 0.9);
     color: #ffffff;
+    background-color: rgba(222, 220, 209, 0.18);
+    border-color: rgba(222, 220, 209, 0.25);
 }
 
 #custom-tab1.single {
-    background-color: rgba(65, 65, 65, 0.95);
-    border-color: rgba(250, 249, 245, 0.9);
-    color: #ffffff;
-    font-weight: 800;
-    padding: 0 8px;
+    color: @fg;
+    font-weight: 700;
+    padding: 0 6px;
 }
 
 #custom-tab1.empty,
@@ -149,133 +129,84 @@ window#waybar.hidden {
     background: transparent;
 }
 
-/* 2. CENTER ISLAND: CLOCK & NOTIFICATION */
-#center,
-.group-center,
-.center {
-    background-color: rgba(28, 28, 28, 0.92);
-    border: 1px solid rgba(222, 220, 209, 0.12);
-    border-radius: 999px;
-    padding: 0 8px;
-    margin: 0;
-}
+/* ================= MODULE COMMON STYLE ================= */
 
-#center #clock,
-.group-center #clock {
-    padding: 0 5px;
-    margin: 0;
-    font-weight: 700;
-    color: #ffffff;
-    background: transparent;
-    transition: all 0.2s ease;
-}
-
-#center #custom-notification,
-.group-center #custom-notification {
-    padding: 0 5px;
-    margin: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: @fg;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-#center #clock:hover,
-.group-center #clock:hover,
-#center #custom-notification:hover,
-.group-center #custom-notification:hover {
-    background-color: rgba(222, 220, 209, 0.15);
-}
-
-/* 3. RIGHT ISLAND: STATUS GROUP (Network, Audio, Battery, Tray) */
-#status,
-.group-status,
-.status {
-    background-color: rgba(28, 28, 28, 0.92);
-    border: 1px solid rgba(222, 220, 209, 0.12);
-    border-radius: 999px;
-    padding: 0 8px;
-    margin: 0;
-}
-
-#status #custom-vpn,
-#status #network,
-#status #bluetooth,
-#status #pulseaudio,
-#status #custom-backlight,
-#status #custom-power-profile,
-#status #battery,
-#status #tray,
-.group-status #custom-vpn,
-.group-status #network,
-.group-status #bluetooth,
-.group-status #pulseaudio,
-.group-status #custom-backlight,
-.group-status #custom-power-profile,
-.group-status #battery,
-.group-status #tray {
-    padding: 0 6px;
-    margin: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: #faf9f5;
-    font-weight: 600;
-    font-size: 11.5px;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-#status #custom-vpn:hover,
-#status #network:hover,
-#status #bluetooth:hover,
-#status #pulseaudio:hover,
-#status #custom-backlight:hover,
-#status #custom-power-profile:hover,
-#status #battery:hover,
-.group-status #custom-vpn:hover,
-.group-status #network:hover,
-.group-status #bluetooth:hover,
-.group-status #pulseaudio:hover,
-.group-status #custom-backlight:hover,
-.group-status #custom-power-profile:hover,
-.group-status #battery:hover {
-    background-color: rgba(222, 220, 209, 0.15);
+#clock,
+#battery,
+#cpu,
+#memory,
+#temperature,
+#custom-backlight,
+#custom-network,
+#bluetooth,
+#pulseaudio,
+#idle_inhibitor,
+#custom-power-profile {
+    padding: 0 12px;
     color: @fg;
 }
 
-#custom-backlight.nightlight {
-    color: @yellow;
-}
+/* ================= INDIVIDUAL MODULES ================= */
 
-#custom-vpn {
-    color: @green;
-}
-
-#custom-vpn.disconnected,
-#bluetooth:not(.connected) {
-    padding: 0;
-    margin: 0;
+#clock {
+    color: @fg;
+    font-weight: bold;
 }
 
 #pulseaudio.muted {
     color: @gray;
 }
 
-#network.disconnected {
+#pulseaudio.bluetooth {
+    color: @blue;
+}
+
+#pulseaudio:hover,
+#custom-backlight:hover,
+#custom-network:hover,
+#bluetooth:hover,
+#cpu:hover,
+#memory:hover,
+#idle_inhibitor:hover {
+    color: @fg; /* Clean white highlight on hover */
+}
+
+#custom-network.disconnected {
     color: @red;
 }
 
-#battery.charging,
+#bluetooth.off, 
+#bluetooth.disabled {
+    color: @gray;
+}
+
+/* ================= POWER PROFILES ================= */
+
+#custom-power-profile {
+    padding: 0 10px;
+}
+
+#custom-power-profile:hover {
+    color: @fg;
+}
+
+#custom-power-profile.performance {
+    color: @red;
+}
+
+#custom-power-profile.balanced {
+    color: @fg;
+}
+
+#custom-power-profile.power-saver {
+    color: @gray;
+}
+
+/* ================= BATTERY STATES ================= */
+
+#battery.charging, 
 #battery.plugged {
-    color: @green;
-}
-
-#battery.warning:not(.charging) {
-    color: @yellow;
-}
-
-#battery.critical:not(.charging) {
-    color: @red;
-    animation: blink 1s infinite alternate;
+    color: @fg;
 }
 
 @keyframes blink {
@@ -285,8 +216,72 @@ window#waybar.hidden {
     }
 }
 
+#battery.critical:not(.charging) {
+    background-color: transparent;
+    color: @red;
+    animation-name: blink;
+    animation-duration: 0.8s;
+    animation-timing-function: steps(12);
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+}
+
+/* ================= GROUPS & CAPSULES ================= */
+
+#idle_inhibitor,
+#hardware,
+#media,
+#connections,
+#energy,
+#traybar {
+    background-color: @bg1;
+    border: 1px solid @bg2;
+    border-radius: 8px;
+    padding: 0 4px;
+    margin: 2px 3px;
+}
+
+#idle_inhibitor {
+    padding: 0 10px;
+    color: @gray;
+}
+
+#idle_inhibitor.activated {
+    color: @fg;
+    font-weight: bold;
+}
+
+#idle_inhibitor:hover {
+    color: @fg;
+}
+
+#hardware #cpu,
+#hardware #memory,
+#hardware #temperature,
+#media #pulseaudio,
+#media #custom-backlight,
+#connections #custom-vpn,
+#connections #custom-network,
+#connections #bluetooth,
+#energy #custom-power-profile,
+#energy #battery,
+#traybar #tray {
+    padding: 0 8px;
+}
+
+#custom-spotify-tray {
+    padding: 0 5px;
+    color: @green;
+}
+
+/* ================= OTHER WIDGETS ================= */
+
+#tray {
+    padding: 0 4px;
+}
+
 #tray > .passive {
-    -gtk-icon-effect: dim;
+    -gtk-icon-effect: none;
 }
 
 #tray > .needs-attention {
@@ -294,16 +289,47 @@ window#waybar.hidden {
     background-color: @red;
 }
 
-/* Tooltip */
+#custom-vpn {
+    color: @fg;
+    font-weight: normal;
+}
+
+#connections #custom-vpn.disconnected,
+#connections #bluetooth:not(.connected) {
+    padding: 0;
+    margin: 0;
+}
+
+#custom-notification {
+    padding: 0 8px;
+    color: @gray;
+}
+
+#custom-notification.notification {
+    color: @fg;
+    font-weight: bold;
+}
+
+#custom-notification.dnd-notification,
+#custom-notification.dnd-none {
+    color: @gray;
+}
+
+#custom-notification:hover {
+    color: @fg;
+}
+
+/* ================= TOOLTIPS & CALENDAR ================= */
+
 tooltip {
-    background: rgba(24, 24, 24, 0.95);
-    border: 1px solid rgba(222, 220, 209, 0.15);
-    border-radius: 8px;
-    padding: 6px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    background-color: @bg1;
+    border: 1px solid @bg2;
+    border-radius: 6px;
+    padding: 8px;
 }
 
 tooltip label {
     color: @fg;
-    font-size: 11px;
+    font-family: "JetBrainsMono Nerd Font Propo", monospace;
+    font-size: 13px;
 }

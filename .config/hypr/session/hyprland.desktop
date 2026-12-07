@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=Hyprland
 Comment=Hyprland, render bằng dGPU khi màn ngoài cắm vào dGPU
-Exec=/home/hieunx/.config/hypr/scripts/hyprland-session.sh
+Exec=@HOME@/.config/hypr/scripts/hyprland-session.sh
 Type=Application
 DesktopNames=Hyprland
 Keywords=tiling;wayland;compositor;

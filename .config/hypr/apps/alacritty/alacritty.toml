@@ -1,42 +1,70 @@
-[font]
-normal.family = "JetBrainsMono Nerd Font Mono"
-size = 12
+# Alacritty của Hyprland (gọi qua apps/bin/alacritty). Bản riêng: sửa thoải mái, không ảnh hưởng sway.
 
 [window]
 padding = { x = 10, y = 0 }
+dynamic_padding = false
+decorations = "None"
 opacity = 0.9
 
-[cursor]
-style.shape = "Beam"
+[font]
+size = 12.0
 
+[font.normal]
+family = "JetBrainsMono Nerd Font Mono"
+style = "Regular"
+
+[font.bold]
+family = "JetBrainsMono Nerd Font Mono"
+style = "Bold"
+
+[font.italic]
+family = "JetBrainsMono Nerd Font Mono"
+style = "Italic"
+
+[font.bold_italic]
+family = "JetBrainsMono Nerd Font Mono"
+style = "Bold Italic"
+
+[cursor]
+style = { shape = "Beam", blinking = "Off" }
+
+[mouse]
+hide_when_typing = true
+
+[[keyboard.bindings]]
+key = "Return"
+mods = "Shift"
+chars = "\u001B\r"
+
+# Monochrome palette
 [colors.primary]
 background = "#000000"
 foreground = "#ffffff"
 
 [colors.cursor]
-text = "#000000"
 cursor = "#ffffff"
+text = "#000000"
 
 [colors.selection]
-text = "#ffffff"
 background = "#383838"
+text = "#ffffff"
 
 [colors.normal]
-black = "#141414"
-red = "#ff5555"
-green = "#50fa7b"
-yellow = "#f1fa8c"
-blue = "#ffffff"
+black   = "#141414"
+red     = "#ff5555"
+green   = "#50fa7b"
+yellow  = "#f1fa8c"
+blue    = "#ffffff"
 magenta = "#bd93f9"
-cyan = "#8be9fd"
-white = "#e0e0e0"
+cyan    = "#8be9fd"
+white   = "#e0e0e0"
 
 [colors.bright]
-black = "#666666"
-red = "#ff6e6e"
-green = "#69ff94"
-yellow = "#ffffa5"
-blue = "#d8d8d8"
+black   = "#666666"
+red     = "#ff6e6e"
+green   = "#69ff94"
+yellow  = "#ffffa5"
+blue    = "#d8d8d8"
 magenta = "#d6acff"
-cyan = "#a4ffff"
-white = "#ffffff"
+cyan    = "#a4ffff"
+white   = "#ffffff"

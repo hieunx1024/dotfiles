@@ -1,45 +1,48 @@
 {
   "layer": "top",
-  "position": "top",
-  "height": 22,
-  "margin-top": 2,
-  "margin-left": 6,
-  "margin-right": 6,
-  "margin-bottom": 1,
+  "position": "bottom",
+  "height": 30,
   "spacing": 4,
   "modules-left": ["hyprland/workspaces", "hyprland/submap", "group/grouptabs"],
-  "modules-center": ["group/center"],
-  "modules-right": ["group/status"],
-  "group/center": {
+  "modules-center": ["clock", "custom/notification"],
+  "modules-right": [
+    "idle_inhibitor",
+    "group/hardware",
+    "group/media",
+    "group/connections",
+    "group/energy",
+    "group/traybar"
+  ],
+  "group/hardware": {
     "orientation": "horizontal",
-    "modules": [
-      "clock",
-      "custom/notification"
-    ]
+    "modules": ["cpu", "memory", "temperature"],
   },
-  "group/status": {
+  "group/media": {
     "orientation": "horizontal",
-    "modules": [
-      "custom/vpn",
-      "network",
-      "bluetooth",
-      "pulseaudio",
-      "custom/backlight",
-      "custom/power-profile",
-      "battery",
-      "tray"
-    ]
+    "modules": ["pulseaudio", "custom/backlight"],
+  },
+  "group/connections": {
+    "orientation": "horizontal",
+    "modules": ["custom/vpn", "custom/network", "bluetooth"],
+  },
+  "group/energy": {
+    "orientation": "horizontal",
+    "modules": ["custom/power-profile", "battery"],
+  },
+  "group/traybar": {
+    "orientation": "horizontal",
+    "modules": ["custom/spotify-tray", "tray"],
   },
   "hyprland/workspaces": {
+    // Tắt handler cuộn nội bộ để Waybar chạy hai lệnh tùy chỉnh bên dưới.
     "disable-scroll": true,
     "warp-on-scroll": false,
     "on-scroll-up": "python3 ~/.config/hypr/scripts/cycle-workspace.py prev",
     "on-scroll-down": "python3 ~/.config/hypr/scripts/cycle-workspace.py next",
-    "format": "{name}"
+    "format": "{name}",
   },
   "hyprland/submap": {
-    "format": "󰘳 {}",
-    "tooltip": false
+    "format": " {}",
   },
   "group/grouptabs": {
     "orientation": "horizontal",
@@ -98,36 +101,14 @@
     "on-scroll-down": "hyprctl dispatch changegroupactive f",
     "tooltip": true
   },
-  "clock": {
-    "interval": 60,
-    "format": "{:%H:%M}",
-    "format-alt": "{:%a, %d %b  %H:%M}",
-    "tooltip-format": "<tt><small>{calendar}</small></tt>",
-    "calendar": {
-      "mode": "month",
-      "format": {
-        "today": "<b><u>{}</u></b>"
-      }
-    }
-  },
-  "custom/vpn": {
-    "exec-if": "~/.config/hypr/scripts/vpn-status.sh --check",
-    "exec": "~/.config/hypr/scripts/vpn-status.sh",
-    "interval": 5,
-    "return-type": "json",
-    "format": "{}",
-    "tooltip": true,
-    "on-click": "kitty --app-id floating_network -e ~/.config/hypr/scripts/nmtui-themed.sh"
-  },
-  "network": {
-    "interval": 5,
-    "format-wifi": "󰖩",
-    "format-ethernet": "󰈀",
-    "format-disconnected": "󰖪",
-    "tooltip-format-wifi": "󰖩 {essid} ({signalStrength}%)\n󰩟 {ipaddr}\n󰁝 {bandwidthUpBytes}  󰁅 {bandwidthDownBytes}\nClick: Cài đặt mạng",
-    "tooltip-format-ethernet": "󰈀 {ipaddr}\n󰁝 {bandwidthUpBytes}  󰁅 {bandwidthDownBytes}\nClick: Cài đặt mạng",
-    "tooltip-format-disconnected": "󰖪 Không có kết nối mạng\nClick: Cài đặt mạng",
-    "on-click": "kitty --app-id floating_network -e ~/.config/hypr/scripts/nmtui-themed.sh"
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "format-icons": {
+      "activated": "󰛐",
+      "deactivated": "󰛑",
+    },
+    "tooltip-format-activated": "Screen lock inhibited",
+    "tooltip-format-deactivated": "Screen lock enabled",
   },
   "bluetooth": {
     "format": "",
@@ -136,10 +117,40 @@
     "format-on": "",
     "format-connected": "󰂱",
     "format-connected-battery": "󰂱 {device_battery_percentage}%",
-    "tooltip-format-connected": "󰂱 {device_alias} ({device_battery_percentage}%)\nClick: Quản lý Bluetooth",
+    "tooltip-format-connected": "{device_alias} ({device_battery_percentage}%)",
     "tooltip-format-enumerate-connected": "{device_alias}",
     "tooltip-format-enumerate-connected-battery": "{device_alias}\t{device_battery_percentage}%",
-    "on-click": "blueman-manager"
+    "on-click": "blueman-manager",
+  },
+  "tray": {
+    // Spotify đăng ký Passive nhưng không có Activate; dùng nút custom bên cạnh để click mở cửa sổ.
+    "show-passive-items": false,
+    "spacing": 10,
+  },
+  "custom/spotify-tray": {
+    "exec-if": "pgrep -x spotify",
+    "exec": "printf ''",
+    "interval": 2,
+    "tooltip": true,
+    "tooltip-format": "Spotify — click to show window",
+    "on-click": "~/.config/hypr/scripts/spotify.sh --show",
+  },
+  "custom/vpn": {
+    "exec-if": "~/.config/hypr/scripts/vpn-status.sh --check",
+    "exec": "~/.config/hypr/scripts/vpn-status.sh",
+    "interval": 5,
+    "return-type": "json",
+    "format": "{}",
+    "tooltip": true,
+    "on-click": "alacritty --class floating_network -e nmtui",
+  },
+  "custom/network": {
+    "exec": "~/.config/hypr/scripts/network-status.sh",
+    "interval": 5,
+    "return-type": "json",
+    "format": "{}",
+    "tooltip": true,
+    "on-click": "alacritty --class floating_network -e nmtui",
   },
   "pulseaudio": {
     "format": "{icon} {volume}%",
@@ -148,25 +159,53 @@
     "format-icons": {
       "headphone": "󰋋",
       "speaker": ["󰕿", "󰖀", "󰕾"],
-      "default": ["󰕿", "󰖀", "󰕾"]
+      "default": ["󰕿", "󰖀", "󰕾"],
     },
     "on-scroll-up": "~/.config/hypr/scripts/volume_up.sh",
     "on-scroll-down": "~/.config/hypr/scripts/volume_down.sh",
     "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
     "on-click-right": "pavucontrol",
     "tooltip": true,
-    "tooltip-format": "{desc}\n{volume}%"
+    "tooltip-format": "{desc}\n{volume}%",
   },
-  "custom/backlight": {
-    "exec": "~/.config/hypr/scripts/brightness.sh",
-    "interval": "once",
-    "signal": 1,
-    "return-type": "json",
-    "on-click": "~/.config/hypr/scripts/night-mode.sh",
-    "on-click-right": "~/.config/hypr/scripts/night-mode.sh --menu",
-    "on-scroll-up": "brightnessctl set +5% && pkill -RTMIN+1 waybar",
-    "on-scroll-down": "brightnessctl set 5%- -n && pkill -RTMIN+1 waybar",
-    "tooltip": true
+  "cpu": {
+    "interval": 2,
+    "format": " {usage}%",
+    "tooltip": false,
+    "on-click": "alacritty --class floating_btop -e btop",
+  },
+  "memory": {
+    "interval": 2,
+    "format": "󰘚 {used:0.1f}G",
+    "tooltip-format": "Used: {used:0.1f}GiB\nAvailable: {avail:0.1f}GiB\nTotal: {total:0.1f}GiB",
+    "on-click": "alacritty --class floating_btop -e btop",
+  },
+  "temperature": {
+    "interval": 5,
+    "critical-threshold": 90,
+    "format": "󰔏 {temperatureC}°C",
+    "format-critical": "󰔓 {temperatureC}°C",
+    "tooltip": false,
+    "on-click": "alacritty --class floating_btop -e btop",
+  },
+  "battery": {
+    "interval": 10,
+    "states": {
+      "warning": 30,
+      "critical": 20,
+    },
+    "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+    "format": "{icon} {capacity}%",
+    "format-charging": "󰂄 {capacity}%",
+    "format-plugged": "󰂄 {capacity}%",
+    "format-full": "󰁹 {capacity}%",
+    "format-time": "{H}h {M}m",
+    "tooltip": true,
+    "tooltip-format": "󰁹 {capacity}%\n{time}\n󱐋 {power:.1f}W\n󰋑 Health: {health}%",
+    "tooltip-format-charging": "󰂄 {capacity}%\n󱐋 Full in: {time}\n󰚥 {power:.1f}W\n󰋑 Health: {health}%",
+    "tooltip-format-discharging": "󰁹 {capacity}%\n󱐋 Remaining: {time}\n󰚥 {power:.1f}W\n󰋑 Health: {health}%",
+    "tooltip-format-full": "󰁹 Full (100%)\n󰚥 Plugged in\n󰋑 Health: {health}%",
+    "tooltip-format-plugged": "󰂄 Plugged: {capacity}%\n󰋑 Health: {health}%",
   },
   "custom/power-profile": {
     "exec": "~/.config/hypr/scripts/power-profile.sh --status",
@@ -177,36 +216,35 @@
     "on-click-right": "~/.config/hypr/scripts/power-profile.sh --menu",
     "on-scroll-up": "~/.config/hypr/scripts/power-profile.sh --prev",
     "on-scroll-down": "~/.config/hypr/scripts/power-profile.sh --next",
-    "tooltip": true
-  },
-  "battery": {
-    "interval": 30,
-    "states": {
-      "warning": 30,
-      "critical": 20
-    },
-    "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
-    "format": "{icon} {capacity}%",
-    "format-charging": "󰂄 {capacity}%",
-    "format-plugged": "󰂄 {capacity}%",
-    "format-full": "󰁹 {capacity}%",
-    "format-time": "{H}h{M}m",
     "tooltip": true,
-    "tooltip-format": "󰁹 Dung lượng: {capacity}%\nThời gian: {time}\n󱐋 Công suất: {power:.1f}W\n󰋑 Sức khỏe pin: {health}%",
-    "tooltip-format-charging": "󰂄 Đang sạc: {capacity}%\n󱐋 Sạc đầy sau: {time}\n󰚥 Công suất sạc: {power:.1f}W\n󰋑 Sức khỏe pin: {health}%",
-    "tooltip-format-discharging": "󰁹 Đang dùng pin: {capacity}%\n󱐋 Thời gian còn lại: {time}\n󰚥 Công suất xả: {power:.1f}W\n󰋑 Sức khỏe pin: {health}%",
-    "tooltip-format-full": "󰁹 Pin đã sạc đầy (100%)\n󰚥 Đang cắm nguồn điện\n󰋑 Sức khỏe pin: {health}%",
-    "tooltip-format-plugged": "󰂄 Đã cắm nguồn: {capacity}%\n󰋑 Sức khỏe pin: {health}%"
   },
-  "tray": {
-    "spacing": 8
+  "clock": {
+    "interval": 60,
+    "format": "{:%H:%M}",
+    "format-alt": "{:%A, %d/%m/%Y %H:%M}",
+    "tooltip-format": "<tt>{calendar}</tt>",
+    "calendar": {
+      "mode": "month",
+      "format": {
+        "today": "<b><u>{}</u></b>"
+      }
+    }
+  },
+  "custom/backlight": {
+    "exec": "~/.config/hypr/scripts/brightness.sh",
+    "interval": "once",
+    "signal": 1,
+    "return-type": "json",
+    "on-scroll-up": "brightnessctl set +5% && pkill -RTMIN+1 waybar",
+    "on-scroll-down": "brightnessctl set 5%- && pkill -RTMIN+1 waybar",
+    "tooltip": true,
   },
   "custom/notification": {
     "tooltip": true,
     "format": "{icon}",
     "format-icons": {
       "notification": "󱅫",
-      "none": "󰂚",
+      "none": "󰂜",
       "dnd-notification": "󰂛",
       "dnd-none": "󰂛",
       "inhibited-notification": "󱅫",

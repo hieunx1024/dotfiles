@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tự động chuyển audio output sang thiết bị vừa kết nối (tai nghe dây / Bluetooth).
-Chỉ phản ứng khi có sự kiện KẾT NỐI MỚI - không ép lại mỗi vòng lặp, để không
-đè lên lựa chọn thủ công (Super+Shift+A) giữa 2 lần sự kiện.
+Hoạt động trên mọi card PipeWire: tự nhận diện card UCM (tách profile Speaker/Headphones)
+và hỗ trợ fallback cho mọi hệ thống chỉ dùng Bluetooth / sink chuẩn.
 """
 
 import contextlib
@@ -16,7 +16,6 @@ import time
 
 
 def compositor_pid(runtime, signature):
-    # Hyprland may launch autostart commands before writing its lock file.
     pid = os.getppid()
     while pid > 1:
         try:
@@ -42,6 +41,10 @@ def compositor_alive(pid):
 
 def stop(_signal, _frame):
     raise SystemExit(0)
+
+
+POLL_INTERVAL = 2
+HEARTBEAT = 20
 
 
 def audio_updates(pid):
@@ -79,7 +82,7 @@ def audio_updates(pid):
                         break
                     *lines, pending = (pending + data).split(b"\n")
                     if settle_until is None and any(
-                        kind in line for line in lines for kind in (b" on card #", b" on sink #")
+                        kind in line for line in lines for kind in (b" on card #", b" on sink #", b" on source #")
                     ):
                         settle_until = time.monotonic() + 0.15
         finally:
@@ -93,13 +96,6 @@ def audio_updates(pid):
             process.stdout.close()
         if compositor_alive(pid):
             time.sleep(POLL_INTERVAL)
-
-
-CARD_NAME = "alsa_card.pci-0000_07_00.6"
-PROFILE_HP = "HiFi (Headphones, Mic1, Mic2)"
-PROFILE_SPK = "HiFi (Mic1, Mic2, Speaker)"
-POLL_INTERVAL = 2
-HEARTBEAT = 20
 
 
 def notify(title, body, icon):
@@ -117,8 +113,8 @@ def run_command(*args):
         pass
 
 
-def apply_fallback(card_id, spk_index, hp_index, hp_plugged, bt_sinks):
-    """Chọn thiết bị tốt nhất còn lại theo thứ tự ưu tiên: Bluetooth > Tai nghe dây > Loa (chót)."""
+def apply_fallback(card_id, spk_index, hp_index, hp_plugged, bt_sinks, alsa_sinks):
+    """Chọn thiết bị tốt nhất còn lại theo thứ tự ưu tiên: Bluetooth > Tai nghe dây > Loa."""
     if bt_sinks:
         any_bt_id = next(iter(bt_sinks.values()))
         wpctl("set-default", str(any_bt_id))
@@ -128,7 +124,11 @@ def apply_fallback(card_id, spk_index, hp_index, hp_plugged, bt_sinks):
         notify("Audio Output", "Chuyển sang Tai nghe dây", "audio-headphones")
     elif card_id is not None and spk_index is not None:
         wpctl("set-profile", str(card_id), str(spk_index))
-        notify("Audio Output", "Chuyển sang Loa Laptop", "audio-speakers")
+        notify("Audio Output", "Chuyển sang Loa tích hợp", "audio-speakers")
+    elif alsa_sinks:
+        any_alsa_id = next(iter(alsa_sinks.values()))
+        wpctl("set-default", str(any_alsa_id))
+        notify("Audio Output", "Chuyển sang Loa", "audio-speakers")
 
 
 def get_state():
@@ -138,36 +138,40 @@ def get_state():
     hp_available = "no"
     hp_index = None
     spk_index = None
-    current_profile = ""
-    bt_sinks = {}  # node.name -> id
+    bt_sinks = {}
+    alsa_sinks = {}
 
     for obj in dump:
         info = obj.get("info") or {}
         props = info.get("props") or {}
 
         dev_name = str(props.get("device.name", ""))
-        if (dev_name == CARD_NAME) or (card_id is None and dev_name.startswith("alsa_card.")):
-            card_id = obj["id"]
-            params = info.get("params") or {}
-            for p in params.get("EnumProfile", []):
-                if p.get("name") == PROFILE_HP:
-                    hp_index = p.get("index")
-                    hp_available = p.get("available")
-                elif p.get("name") == PROFILE_SPK:
-                    spk_index = p.get("index")
-            profile_list = params.get("Profile") or [{}]
-            current_profile = profile_list[0].get("name", "")
+        params = info.get("params") or {}
+        enum_profiles = params.get("EnumProfile", [])
 
-        if props.get("media.class") == "Audio/Sink" and str(props.get("node.name", "")).startswith("bluez_output"):
-            bt_sinks[props.get("node.name")] = obj["id"]
+        if card_id is None and dev_name.startswith("alsa_card.") and enum_profiles:
+            hp_p = next((p for p in enum_profiles if "headphone" in str(p.get("name", "")).lower()), None)
+            spk_p = next((p for p in enum_profiles if "speaker" in str(p.get("name", "")).lower()), None)
+            if hp_p and spk_p:
+                card_id = obj["id"]
+                hp_index = hp_p.get("index")
+                hp_available = hp_p.get("available", "no")
+                spk_index = spk_p.get("index")
+
+        if props.get("media.class") == "Audio/Sink":
+            node_name = str(props.get("node.name", ""))
+            if node_name.startswith("bluez_output"):
+                bt_sinks[node_name] = obj["id"]
+            elif node_name.startswith("alsa_output"):
+                alsa_sinks[node_name] = obj["id"]
 
     return {
         "card_id": card_id,
         "hp_plugged": hp_available == "yes",
         "hp_index": hp_index,
         "spk_index": spk_index,
-        "current_profile": current_profile,
         "bt_sinks": bt_sinks,
+        "alsa_sinks": alsa_sinks,
     }
 
 
@@ -186,31 +190,31 @@ def route_audio(updates):
         bt_names = set(state["bt_sinks"].keys())
 
         if prev_hp_plugged is None:
-            # Lần đầu chạy: chỉ ghi nhận trạng thái, không tự chuyển gì cả
             prev_hp_plugged = hp_plugged
             prev_bt_names = bt_names
             continue
 
-        # Tai nghe dây vừa CẮM VÀO
         if hp_plugged and not prev_hp_plugged and card_id is not None and state["hp_index"] is not None:
             wpctl("set-profile", str(card_id), str(state["hp_index"]))
             notify("Audio Output", "Tự động chuyển sang Tai nghe dây", "audio-headphones")
+        elif (not hp_plugged) and prev_hp_plugged and card_id is not None:
+            apply_fallback(
+                card_id, state["spk_index"], state["hp_index"],
+                hp_plugged=False, bt_sinks=state["bt_sinks"], alsa_sinks=state["alsa_sinks"],
+            )
 
-        # Tai nghe dây vừa RÚT RA -> fallback: còn Bluetooth thì dùng BT, không thì mới về Loa
-        elif (not hp_plugged) and prev_hp_plugged:
-            apply_fallback(card_id, state["spk_index"], state["hp_index"], hp_plugged=False, bt_sinks=state["bt_sinks"])
-
-        # Có thiết bị Bluetooth MỚI kết nối
         new_bt = bt_names - prev_bt_names
         if new_bt:
             new_sink_id = state["bt_sinks"][next(iter(new_bt))]
             wpctl("set-default", str(new_sink_id))
             notify("Audio Output", "Tự động chuyển sang Tai nghe Bluetooth", "audio-headphones")
 
-        # Thiết bị Bluetooth vừa NGẮT hết -> fallback: còn tai nghe dây thì dùng tai dây, không thì mới về Loa
         removed_bt = prev_bt_names - bt_names
         if removed_bt and not bt_names:
-            apply_fallback(card_id, state["spk_index"], state["hp_index"], hp_plugged=hp_plugged, bt_sinks={})
+            apply_fallback(
+                card_id, state["spk_index"], state["hp_index"],
+                hp_plugged=hp_plugged, bt_sinks={}, alsa_sinks=state["alsa_sinks"],
+            )
 
         prev_hp_plugged = hp_plugged
         prev_bt_names = bt_names

@@ -6,13 +6,38 @@ class_regex="${1:?usage: scratch-app.sh CLASS_REGEX WORKSPACE [--show|--toggle]}
 workspace="${2:?usage: scratch-app.sh CLASS_REGEX WORKSPACE [--show|--toggle]}"
 mode="${3:---toggle}"
 
+find_client() {
+    hyprctl clients -j 2>/dev/null \
+        | jq -c --arg regex "$class_regex" '
+            [.[] | select(.class | test($regex))]
+            | sort_by(if (.title | test("(?i)Rakuten Viber")) then 0 else 1 end)
+            | .[0] // empty
+        '
+}
+
 # 1. Tìm thông tin cửa sổ khớp với class_regex (ưu tiên cửa sổ chính nếu có nhiều cửa sổ như xem ảnh/popup)
-client_json="$(hyprctl clients -j 2>/dev/null \
-    | jq -c --arg regex "$class_regex" '
-        [.[] | select(.class | test($regex))]
-        | sort_by(if (.title | test("(?i)Rakuten Viber")) then 0 else 1 end)
-        | .[0] // empty
-    ')"
+client_json="$(find_client)"
+
+# Nếu app chưa chạy -> tự khởi chạy giống scratch-toggle.sh bên Sway
+if [[ -z "$client_json" ]]; then
+    launch_cmd=""
+    case "$workspace" in
+        discord)
+            launch_cmd='(command -v vesktop >/dev/null 2>&1 && exec vesktop) || (command -v discord >/dev/null 2>&1 && exec discord) || (command -v webcord >/dev/null 2>&1 && exec webcord)'
+            ;;
+        viber)
+            command -v viber >/dev/null 2>&1 && launch_cmd="viber"
+            ;;
+    esac
+    if [[ -n "$launch_cmd" ]]; then
+        eval "$launch_cmd" >/dev/null 2>&1 &
+        for _ in {1..30}; do
+            sleep 0.1
+            client_json="$(find_client)"
+            [[ -n "$client_json" ]] && break
+        done
+    fi
+fi
 
 [[ -n "$client_json" ]] || exit 0
 
