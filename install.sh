@@ -12,7 +12,11 @@ SRC="$DIR/system/etc"
 BACKUP="/var/backups/dotfiles-ubuntu/$(date +%Y%m%d-%H%M%S)"
 
 PACKAGES=(earlyoom systemd-zram-generator power-profiles-daemon)
+# kdump giữ RAM cho crash dump và dựng thêm initramfs mỗi lần cập nhật kernel: không cần trên máy cá nhân.
+PURGE_PACKAGES=(linux-crashdump kdump-tools makedumpfile)
 ENABLE_UNITS=(earlyoom.service power-profiles-daemon.service fstrim.timer)
+# apport: báo lỗi crash về Ubuntu, tốn ~3s lúc khởi động.
+DISABLE_UNITS=(apport.service)
 # thermald chỉ hỗ trợ CPU Intel; trên AMD nó khởi động rồi tự thoát.
 if grep -qm1 GenuineIntel /proc/cpuinfo; then
     PACKAGES+=(thermald); ENABLE_UNITS+=(thermald.service); INTEL=1
@@ -56,12 +60,15 @@ if [[ "${ID:-} ${ID_LIKE:-}" != *ubuntu* && "${ID:-} ${ID_LIKE:-}" != *debian* ]
     exit 1
 fi
 (( DRY )) || (( EUID == 0 )) || sudo -v
+REBOOT=0
+NEED_UPDATE_GRUB=0
+installed() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'install ok installed'; }
 
 # --- 1. Gói cần thiết -------------------------------------------------------
 step "Gói hệ thống"
 missing=()
 for p in "${PACKAGES[@]}"; do
-    dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q 'install ok installed' || missing+=("$p")
+    installed "$p" || missing+=("$p")
 done
 if (( ${#missing[@]} )); then
     run apt-get update
@@ -71,11 +78,20 @@ else
 fi
 # zram-tools / zram-config tạo zram riêng, xung đột với systemd-zram-generator.
 for p in zram-tools zram-config; do
-    if dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q 'install ok installed'; then
+    if installed "$p"; then
         warn "$p đang cài và sẽ xung đột với systemd-zram-generator -> gỡ bỏ"
         run apt-get remove -y "$p"
     fi
 done
+purge=()
+for p in "${PURGE_PACKAGES[@]}"; do installed "$p" && purge+=("$p"); done
+if (( ${#purge[@]} )); then
+    run apt-get purge -y "${purge[@]}"
+    info "đã gỡ: ${purge[*]}"
+    NEED_UPDATE_GRUB=1; REBOOT=1   # bỏ grub.d/kdump-tools.cfg -> tạo lại grub.cfg
+else
+    info "không có gói kdump"
+fi
 
 # --- 2. File cấu hình -------------------------------------------------------
 step "File cấu hình trong /etc"
@@ -118,19 +134,20 @@ if (( ! INTEL )) && systemctl is-enabled --quiet thermald.service 2>/dev/null; t
     run systemctl disable thermald.service
     info "tắt thermald (CPU không phải Intel)"
 fi
-# kdump không dùng trên máy cá nhân; crashkernel= đã bị bỏ qua grub.d/zz-no-crashkernel.cfg.
-if systemctl is-enabled --quiet kdump-tools.service 2>/dev/null; then
-    run systemctl disable kdump-tools.service
-    info "tắt kdump-tools"
-fi
+for u in "${DISABLE_UNITS[@]}"; do
+    if systemctl is-enabled --quiet "$u" 2>/dev/null; then
+        run systemctl disable --now "$u"
+        info "tắt $u"
+    else
+        info "đã tắt (hoặc không có): $u"
+    fi
+done
 
 # --- 4. Áp dụng ngay những gì có thể ---------------------------------------
 step "Áp dụng thay đổi"
 if has_change 'sysctl.d/*'; then run sysctl -q --system; info "đã nạp sysctl"; fi
 if has_change 'default/earlyoom'; then run systemctl restart earlyoom.service; fi
 if has_change 'initramfs-tools/*'; then run update-initramfs -u; fi
-REBOOT=0
-NEED_UPDATE_GRUB=0
 has_change 'default/grub.d/*' && { NEED_UPDATE_GRUB=1; REBOOT=1; }
 if has_change 'systemd/zram-generator.conf.d/*'; then
     run systemctl daemon-reload

@@ -22,13 +22,13 @@ Use `--no-grub` to skip the kernel parameter.
 | `etc/sysctl.d/99-ram-optimization.conf` | `watermark_scale_factor=200`, writeback 64M/256M, inotify, sysrq, panic reboot |
 | `etc/sysctl.d/99-zram-desktop.conf` | `swappiness=100`, `page-cluster=0` (only place swappiness is set) |
 | `etc/sysctl.d/99-bbr.conf` | TCP BBR + fq |
-| `etc/systemd/zram-generator.conf.d/90-zram-desktop.conf` | zram0: 8 GiB, zstd, priority 100 |
-| `etc/default/earlyoom` | earlyoom thresholds, avoid/prefer lists |
+| `etc/systemd/zram-generator.conf.d/90-zram-desktop.conf` | zram0: min(RAM, 8 GiB), zstd, priority 100 |
+| `etc/default/earlyoom` | earlyoom thresholds, avoid list (WM, gnome-session, gdm, audio, shells, terminals), prefer list |
 | `etc/systemd/sleep.conf.d/99-no-hibernation.conf` | Disable hibernate |
 | `etc/initramfs-tools/conf.d/resume` | `RESUME=none` |
 | `etc/default/grub.d/zz-no-crashkernel.cfg` | Strip `crashkernel=` added by kdump-tools (frees ~512M RAM) |
-| Packages | `earlyoom`, `systemd-zram-generator`, `power-profiles-daemon` (+ `thermald` on Intel only) |
-| Services | enable earlyoom, power-profiles-daemon, fstrim.timer; mask systemd-oomd; disable thermald on non-Intel CPUs; disable kdump-tools |
+| Packages | `earlyoom`, `systemd-zram-generator`, `power-profiles-daemon` (+ `thermald` on Intel only); purge `kdump-tools`, `makedumpfile`, `linux-crashdump` |
+| Services | enable earlyoom, power-profiles-daemon, fstrim.timer; mask systemd-oomd; disable thermald on non-Intel CPUs; disable apport |
 | Swap file | creates `/swap-desktop.img` 4G `pri=10` only if no disk swap exists |
 | GRUB | adds `amdgpu.ppfeaturemask=0xfff73fff` (GFXOFF off) only when the amdgpu driver is loaded; removes any `GRUB_TOP_LEVEL` kernel pin |
 

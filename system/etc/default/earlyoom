@@ -1,7 +1,7 @@
 # earlyoom configuration
 # -m 5: Kích hoạt ngay khi RAM khả dụng <= 5% (khoảng 740MB)
-# -s 100: Kích hoạt ngay lập tức mà KHÔNG cần đợi 12GB Swap bị đầy (tránh disk thrashing)
+# -s 100: Kích hoạt ngay lập tức mà KHÔNG cần đợi swap (zram + swapfile) bị đầy (tránh disk thrashing)
 # -r 60: in log tình trạng mỗi 60s
-# --avoid: Bảo vệ Sway, Hyprland, GNOME, KDE, Waybar, âm thanh, shell, terminal
+# --avoid: Bảo vệ Sway, Hyprland, GNOME (gnome-shell, gnome-session, gdm), KDE, Waybar, âm thanh, shell, terminal
 # --prefer: Ưu tiên hạ gục các tab trình duyệt nặng, process build/test nặng
-EARLYOOM_ARGS="-m 5 -s 100 -r 60 --avoid '(^|/)(Hyprland|sway|sway.*|waybar|gnome-shell|mutter|kwin.*|plasmashell|xfwm4|mako|dunst|fuzzel|rofi|pipewire|wireplumber|Xwayland|Xorg|systemd|sshd|login|bash|zsh|alacritty|kitty|foot|wezterm)$' --prefer '(^|/)(chrome|chromium|brave|firefox|Web Content|java|node|rustc|cc1plus|python.*)$'"
+EARLYOOM_ARGS="-m 5 -s 100 -r 60 --avoid '(^|/)(Hyprland|sway|sway.*|waybar|gnome-shell|gnome-session.*|gdm.*|mutter|kwin.*|plasmashell|xfwm4|mako|dunst|fuzzel|rofi|pipewire|wireplumber|Xwayland|Xorg|systemd|sshd|login|bash|zsh|alacritty|kitty|foot|wezterm)$' --prefer '(^|/)(chrome|chromium|brave|firefox|Web Content|java|node|rustc|cc1plus|python.*)$'"
