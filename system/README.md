@@ -26,9 +26,10 @@ Use `--no-grub` to skip the kernel parameter.
 | `etc/default/earlyoom` | earlyoom thresholds, avoid/prefer lists |
 | `etc/systemd/sleep.conf.d/99-no-hibernation.conf` | Disable hibernate |
 | `etc/initramfs-tools/conf.d/resume` | `RESUME=none` |
+| `etc/default/grub.d/zz-no-crashkernel.cfg` | Strip `crashkernel=` added by kdump-tools (frees ~512M RAM) |
 | Packages | `earlyoom`, `systemd-zram-generator`, `power-profiles-daemon` (+ `thermald` on Intel only) |
-| Services | enable earlyoom, power-profiles-daemon, fstrim.timer; mask systemd-oomd; disable thermald on non-Intel CPUs |
+| Services | enable earlyoom, power-profiles-daemon, fstrim.timer; mask systemd-oomd; disable thermald on non-Intel CPUs; disable kdump-tools |
 | Swap file | creates `/swap-desktop.img` 4G `pri=10` only if no disk swap exists |
-| GRUB | adds `amdgpu.ppfeaturemask=0xfff73fff` (GFXOFF off) only when the amdgpu driver is loaded |
+| GRUB | adds `amdgpu.ppfeaturemask=0xfff73fff` (GFXOFF off) only when the amdgpu driver is loaded; removes any `GRUB_TOP_LEVEL` kernel pin |
 
 zram size and GRUB changes take effect after reboot.

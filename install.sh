@@ -118,6 +118,11 @@ if (( ! INTEL )) && systemctl is-enabled --quiet thermald.service 2>/dev/null; t
     run systemctl disable thermald.service
     info "tắt thermald (CPU không phải Intel)"
 fi
+# kdump không dùng trên máy cá nhân; crashkernel= đã bị bỏ qua grub.d/zz-no-crashkernel.cfg.
+if systemctl is-enabled --quiet kdump-tools.service 2>/dev/null; then
+    run systemctl disable kdump-tools.service
+    info "tắt kdump-tools"
+fi
 
 # --- 4. Áp dụng ngay những gì có thể ---------------------------------------
 step "Áp dụng thay đổi"
@@ -125,6 +130,8 @@ if has_change 'sysctl.d/*'; then run sysctl -q --system; info "đã nạp sysctl
 if has_change 'default/earlyoom'; then run systemctl restart earlyoom.service; fi
 if has_change 'initramfs-tools/*'; then run update-initramfs -u; fi
 REBOOT=0
+NEED_UPDATE_GRUB=0
+has_change 'default/grub.d/*' && { NEED_UPDATE_GRUB=1; REBOOT=1; }
 if has_change 'systemd/zram-generator.conf.d/*'; then
     run systemctl daemon-reload
     REBOOT=1
@@ -154,6 +161,13 @@ fi
 
 # --- 6. GRUB: tham số kernel cho GPU AMD ------------------------------------
 step "GRUB"
+# Bỏ GRUB_TOP_LEVEL ghim cứng một kernel cụ thể: để GRUB luôn boot kernel mới nhất.
+if grep -q '^GRUB_TOP_LEVEL=' /etc/default/grub; then
+    run install -Dm644 /etc/default/grub "$BACKUP/default/grub"
+    run sed -i '/^GRUB_TOP_LEVEL=/d' /etc/default/grub
+    info "bỏ ghim kernel (GRUB_TOP_LEVEL)"
+    NEED_UPDATE_GRUB=1; REBOOT=1
+fi
 if (( ! DO_GRUB )); then
     info "bỏ qua (--no-grub)"
 elif [[ ! -d /sys/module/amdgpu ]]; then
@@ -163,9 +177,9 @@ elif grep -qE "^GRUB_CMDLINE_LINUX_DEFAULT=.*${GRUB_PARAM}" /etc/default/grub; t
 else
     run install -Dm644 /etc/default/grub "$BACKUP/default/grub"
     run sed -Ei "s/^(GRUB_CMDLINE_LINUX_DEFAULT=\"[^\"]*)\"/\1 ${GRUB_PARAM}\"/" /etc/default/grub
-    run update-grub
-    REBOOT=1
+    NEED_UPDATE_GRUB=1; REBOOT=1
 fi
+(( NEED_UPDATE_GRUB )) && run update-grub
 
 # --- 7. Kết quả -------------------------------------------------------------
 step "Trạng thái"
